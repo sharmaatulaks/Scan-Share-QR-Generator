@@ -7,6 +7,7 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -1022,13 +1023,16 @@
               <span id="bulkCountSummary">0 Facilities Ready</span>
             </div>
 
-            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; width:100%; max-width:560px; justify-content:flex-end;">
-              <select id="bulkPdfLayout" class="select-input" aria-label="PDF Layout" style="flex:1 1 180px;">
-                <option value="1">PDF Layout: 1 QR Poster per Page</option>
-                <option value="4">PDF Layout: 4 QR Cards per Page (2×2)</option>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; width:100%; max-width:680px; justify-content:flex-end;">
+              <select id="bulkPdfLayout" class="select-input" aria-label="PDF Layout" style="flex:1 1 190px;">
+                <option value="1" selected>1 Facility QR per Page (Distribution)</option>
+                <option value="4">4 QR Cards per Page (2×2 Grid)</option>
               </select>
-              <button type="button" onclick="downloadBulkPDF()" class="btn btn-success" style="flex:1 1 170px;">
-                <i class="fa-solid fa-file-pdf"></i> Download All PDF
+              <button type="button" onclick="downloadBulkPDF()" class="btn btn-success" style="flex:1 1 165px;">
+                <i class="fa-solid fa-file-pdf"></i> All-in-One PDF
+              </button>
+              <button id="bulkZipBtn" type="button" onclick="downloadBulkSeparatePdfsZip()" class="btn btn-navy" style="flex:1 1 185px;" title="Download separate 1-page PDF per facility inside a ZIP for easy sharing">
+                <i class="fa-solid fa-file-zipper"></i> Separate PDFs (ZIP)
               </button>
               <button type="button" onclick="clearBulkData()" class="btn btn-danger-soft btn-sm">
                 <i class="fa-solid fa-xmark"></i> Clear
@@ -1723,11 +1727,11 @@ function renderPosterCardInPdf(doc, item, x, y, w, h, logoDataUrl, compact) {
   doc.setTextColor(15, 60, 110);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(compact ? 10.5 : 17);
-  const nameLines = doc.splitTextToSize(item.facilityName, w - (compact ? 10 : 20)).slice(0, 2);
-  let textY = qrY + qrSize + (compact ? 8 : 14);
+  const nameLines = doc.splitTextToSize(item.facilityName, w - (compact ? 10 : 20)).slice(0, compact ? 2 : 3);
+  let textY = qrY + qrSize + (compact ? 8 : 13);
   for (const line of nameLines) {
     doc.text(line, x + w / 2, textY, { align: 'center' });
-    textY += compact ? 4.6 : 7.5;
+    textY += compact ? 4.6 : 7.2;
   }
 
   // Counter No & HIP ID below Facility Name
@@ -1745,15 +1749,9 @@ function renderPosterCardInPdf(doc, item, x, y, w, h, logoDataUrl, compact) {
   doc.text('U.T. of Dadra and Nagar Haveli and Daman and Diu', x + w / 2, y + h - (compact ? 2.6 : 4.6), { align: 'center' });
 }
 
-async function generatePdfForItems(items, layoutPerPage, fileName) {
-  if (!window.jspdf || !window.jspdf.jsPDF) {
-    alert('PDF library failed to load. Please check internet connection and refresh.');
-    return;
-  }
+function buildJsPdfDoc(items, layoutPerPage, logoDataUrl) {
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-  const logoDataUrl = await getLogoDataUrl();
-
   const pageW = 210, pageH = 297;
 
   if (layoutPerPage === 4) {
@@ -1778,8 +1776,58 @@ async function generatePdfForItems(items, layoutPerPage, fileName) {
       renderPosterCardInPdf(doc, item, marginX, marginY, cardW, cardH, logoDataUrl, false);
     });
   }
+  return doc;
+}
 
+async function generatePdfForItems(items, layoutPerPage, fileName) {
+  if (!window.jspdf || !window.jspdf.jsPDF) {
+    alert('PDF library failed to load. Please check internet connection and refresh.');
+    return;
+  }
+  const logoDataUrl = await getLogoDataUrl();
+  const doc = buildJsPdfDoc(items, layoutPerPage, logoDataUrl);
   doc.save(fileName);
+}
+
+async function downloadBulkSeparatePdfsZip() {
+  if (!bulkItems.length) return;
+  if (!window.jspdf || !window.jspdf.jsPDF || typeof JSZip === 'undefined') {
+    alert('PDF or ZIP library failed to load. Please check internet connection and refresh.');
+    return;
+  }
+  const btn = document.getElementById('bulkZipBtn');
+  const prevHtml = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Building ZIP…';
+  try {
+    const logoDataUrl = await getLogoDataUrl();
+    const zip = new JSZip();
+    const usedNames = new Set();
+
+    for (let i = 0; i < bulkItems.length; i++) {
+      const item = bulkItems[i];
+      const doc = buildJsPdfDoc([item], 1, logoDataUrl);
+      let baseName = `QR_${safeFileSlug(item.facilityName)}_Counter_${safeFileSlug(item.counterNo)}`;
+      let pdfName = `${baseName}.pdf`;
+      let n = 2;
+      while (usedNames.has(pdfName)) {
+        pdfName = `${baseName}_${n++}.pdf`;
+      }
+      usedNames.add(pdfName);
+      zip.file(pdfName, doc.output('arraybuffer'));
+    }
+
+    const blob = await zip.generateAsync({ type: 'blob' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Scan_Share_Facility_PDFs_${bulkItems.length}.zip`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = prevHtml;
+  }
 }
 
 async function downloadSinglePDF() {
