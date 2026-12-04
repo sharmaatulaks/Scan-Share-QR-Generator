@@ -1532,7 +1532,7 @@ function renderSinglePreview(item) {
     drawQrToCanvas(canvas, item.qrText, 480);
 
     document.getElementById('prevFacName').textContent = item.facilityName;
-    document.getElementById('prevMeta').textContent    = `Counter No: ${item.counterNo}  •  HIP ID: ${item.hipId}`;
+    document.getElementById('prevMeta').textContent    = `Counter No: ${item.counterNo}`;
     document.getElementById('prevQrUrl').textContent   = item.qrText;
 
     document.getElementById('singlePreviewEmpty').classList.add('hidden');
@@ -1604,7 +1604,7 @@ function downloadSinglePNG() {
   }
   ctx.fillStyle = '#475569';
   ctx.font = '600 16px Inter, sans-serif';
-  ctx.fillText(`Counter No: ${currentSingleItem.counterNo}  |  HIP ID: ${currentSingleItem.hipId}`, w / 2, y + 6);
+  ctx.fillText(`Counter No: ${currentSingleItem.counterNo}`, w / 2, y + 6);
 
   const a = document.createElement('a');
   a.href = out.toDataURL('image/png');
@@ -1734,11 +1734,11 @@ function renderPosterCardInPdf(doc, item, x, y, w, h, logoDataUrl, compact) {
     textY += compact ? 4.6 : 7.2;
   }
 
-  // Counter No & HIP ID below Facility Name
+  // Counter No below Facility Name
   doc.setTextColor(71, 85, 105);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(compact ? 7.5 : 11);
-  doc.text(`Counter No: ${item.counterNo}   |   HIP ID: ${item.hipId}`, x + w / 2, textY + (compact ? 1 : 2.5), { align: 'center' });
+  doc.text(`Counter No: ${item.counterNo}`, x + w / 2, textY + (compact ? 1 : 2.5), { align: 'center' });
 
   // Footer band
   doc.setFillColor(15, 60, 110);
