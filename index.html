@@ -862,8 +862,8 @@
           </h3>
           <p class="section-sub">Fill in the Facility Name, HIP ID, and Counter No. to generate your QR Code.</p>
 
-          <!-- Visible Default Text Reference (Read-Only for users, Admin editable) -->
-          <div class="ref-box">
+          <!-- Default Text Reference (Visible only after Admin Login) -->
+          <div id="defaultRefBox" class="ref-box hidden">
             <div class="ref-box-head">
               <span class="ref-badge">
                 <i class="fa-solid fa-link"></i> Default Text (Reference)
@@ -1359,6 +1359,7 @@ function updateAdminUI(openConfig) {
   document.getElementById('adminLoginBtn').classList.toggle('hidden', isAdminLoggedIn);
   document.getElementById('adminLogoutBtn').classList.toggle('hidden', !isAdminLoggedIn);
   document.getElementById('toggleAdminCfgBtn').classList.toggle('hidden', !isAdminLoggedIn);
+  document.getElementById('defaultRefBox').classList.toggle('hidden', !isAdminLoggedIn);
   const sec = document.getElementById('adminConfigSection');
   if (!isAdminLoggedIn) {
     sec.classList.add('hidden');
