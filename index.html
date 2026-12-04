@@ -1,0 +1,1955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ABDM – Scan and Share QR Code Generator | DNH &amp; DD</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0f3c6e;
+      --blue: #1d4ed8;
+      --sky: #0284c7;
+      --green: #059669;
+      --red: #dc2626;
+      --amber: #d97706;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --radius-lg: 14px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 12px;
+    }
+    @media (min-width: 640px) {
+      .container { padding: 0 22px; }
+    }
+
+    .hidden { display: none !important; }
+
+    /* ─── HEADER ─── */
+    .site-header {
+      background: #ffffff;
+      border-bottom: 1px solid #cbd5e1;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .tricolor-bar {
+      height: 4px;
+      background: linear-gradient(90deg, #f97316 0%, #0284c7 50%, #059669 100%);
+    }
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 240px;
+    }
+    .header-logo {
+      height: 40px;
+      width: 40px;
+      object-fit: contain;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    @media (min-width: 640px) {
+      .header-logo { height: 46px; width: 46px; }
+    }
+    .header-title {
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 15.5px;
+      line-height: 1.2;
+      margin: 0;
+    }
+    @media (min-width: 640px) {
+      .header-title { font-size: 19px; }
+    }
+    .header-subtitle {
+      color: #475569;
+      font-weight: 600;
+      font-size: 11.5px;
+      margin: 2px 0 0 0;
+      line-height: 1.3;
+    }
+    @media (min-width: 640px) {
+      .header-subtitle { font-size: 12.5px; }
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ─── SUB-BANNER HEADING ─── */
+    .hero-banner {
+      background: linear-gradient(135deg, #0f3c6e 0%, #1d4ed8 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 4px 14px rgba(15, 60, 110, 0.16);
+    }
+    .hero-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    @media (min-width: 640px) {
+      .hero-title { font-size: 19px; }
+    }
+    .hero-sub {
+      margin: 4px 0 0 0;
+      font-size: 12px;
+      color: #dbeafe;
+      font-weight: 500;
+    }
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    /* ─── BUTTONS ─── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      text-decoration: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-sm {
+      min-height: 34px;
+      padding: 6px 11px;
+      font-size: 12px;
+    }
+    .btn-primary { background: var(--blue); color: #ffffff; }
+    .btn-primary:hover { background: #1e40af; }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-navy { background: var(--navy); color: #ffffff; }
+    .btn-navy:hover { background: #0a2a4e; }
+    .btn-success { background: var(--green); color: #ffffff; }
+    .btn-success:hover { background: #047857; }
+    .btn-success:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-outline { background: #ffffff; color: #334155; border-color: #cbd5e1; }
+    .btn-outline:hover { background: #f8fafc; border-color: #94a3b8; color: var(--text); }
+    .btn-danger-soft { background: #fef2f2; color: var(--red); border-color: #fecaca; }
+    .btn-danger-soft:hover { background: #fee2e2; }
+
+    @media (max-width: 639px) {
+      .hide-xs { display: none !important; }
+      .btn-mobile-full { width: 100%; }
+    }
+
+    /* ─── MAIN STACK & CARDS ─── */
+    .main-stack {
+      padding-top: 14px;
+      padding-bottom: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+    .card-pad {
+      padding: 14px;
+    }
+    @media (min-width: 640px) {
+      .card-pad { padding: 18px; }
+    }
+
+    /* ─── MODE SWITCH TABS ─── */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 8px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .mode-tab-btn {
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.15s ease;
+    }
+    .mode-tab-btn:hover { background: #eff6ff; color: var(--navy); border-color: #93c5fd; }
+    .mode-tab-btn.active {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+      box-shadow: 0 2px 8px rgba(15, 60, 110, 0.22);
+    }
+
+    /* ─── SINGLE MODE LAYOUT ─── */
+    .single-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+    @media (min-width: 900px) {
+      .single-grid {
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      }
+    }
+
+    .section-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--navy);
+      margin: 0 0 4px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 14px 0;
+    }
+
+    /* ─── FORM INPUTS (16px on mobile prevents iOS auto-zoom) ─── */
+    .field-group {
+      margin-bottom: 13px;
+    }
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+    .req-star { color: var(--red); }
+    .field-hint {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .text-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text);
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    @media (min-width: 640px) {
+      .text-input { font-size: 14px; }
+    }
+    .text-input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+    .text-input[readonly] {
+      background: #f8fafc;
+      color: #334155;
+      border-style: dashed;
+      cursor: default;
+    }
+
+    /* Reference Default Text Box */
+    .ref-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 11px;
+      padding: 11px 12px;
+      margin-bottom: 14px;
+    }
+    .ref-box-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .ref-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--navy);
+      background: #e0f2fe;
+      border: 1px solid #bae6fd;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .ref-url-code {
+      display: block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      color: #0f3c6e;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 7px 10px;
+      word-break: break-all;
+      line-height: 1.45;
+    }
+
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .err-banner {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+    .ok-banner {
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+
+    /* ─── QR STANDEE PREVIEW CARD ─── */
+    .qr-preview-empty {
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      background: #f8fafc;
+      padding: 36px 18px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .qr-poster {
+      border: 2px solid var(--navy);
+      border-radius: 14px;
+      overflow: hidden;
+      background: #ffffff;
+      max-width: 390px;
+      margin: 0 auto;
+      box-shadow: 0 8px 24px rgba(15, 60, 110, 0.12);
+    }
+    .qr-poster-tricolor {
+      height: 5px;
+      background: linear-gradient(90deg, #f97316 0%, #0284c7 50%, #059669 100%);
+    }
+    .qr-poster-head {
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: left;
+    }
+    .qr-poster-logo {
+      width: 36px;
+      height: 36px;
+      object-fit: contain;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    .qr-poster-org {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.2;
+      margin: 0;
+    }
+    .qr-poster-ut {
+      font-size: 10px;
+      font-weight: 600;
+      color: #475569;
+      margin: 2px 0 0 0;
+    }
+    .qr-poster-body {
+      padding: 16px 16px 14px;
+      text-align: center;
+    }
+    .qr-scan-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #eff6ff;
+      color: var(--blue);
+      border: 1px solid #bfdbfe;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 12px;
+    }
+    .qr-canvas-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+    #singleQrCanvas {
+      width: 210px;
+      height: 210px;
+      display: block;
+    }
+    .qr-facility-name {
+      margin: 13px 0 4px 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.25;
+      word-break: break-word;
+    }
+    .qr-meta-line {
+      margin: 0;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #475569;
+    }
+    .qr-poster-foot {
+      background: var(--navy);
+      color: #ffffff;
+      padding: 8px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .payload-box {
+      margin-top: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .payload-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      text-transform: uppercase;
+    }
+    .download-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .download-row .btn { flex: 1 1 140px; }
+
+    /* ─── BULK UPLOAD & LIST ─── */
+    .upload-zone {
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 20px 14px;
+      background: #f8fafc;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .upload-zone:hover, .upload-zone.dragover {
+      border-color: var(--blue);
+      background: #eff6ff;
+    }
+    .upload-zone.ready {
+      border-color: var(--green);
+      background: #ecfdf5;
+    }
+    .bulk-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+      padding: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+    }
+    .select-input {
+      min-height: 40px;
+      padding: 7px 11px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      border: 1.5px solid #cbd5e1;
+      border-radius: 9px;
+      background: #ffffff;
+      outline: none;
+    }
+    .bulk-cards-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+    @media (min-width: 640px) {
+      .bulk-cards-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (min-width: 960px) {
+      .bulk-cards-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+    .bulk-item-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      background: #ffffff;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .bulk-item-card canvas {
+      width: 140px;
+      height: 140px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 6px;
+      background: #ffffff;
+    }
+    .bulk-fac-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--navy);
+      margin: 0;
+      line-height: 1.3;
+      word-break: break-word;
+    }
+    .bulk-fac-meta {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #475569;
+      margin: 0;
+      word-break: break-all;
+    }
+
+    /* ─── ADMIN PANEL & MODAL ─── */
+    .admin-config-card {
+      border: 1.5px solid #93c5fd;
+      background: #eff6ff;
+    }
+    .admin-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+    @media (min-width: 768px) {
+      .admin-grid {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 0.8fr);
+      }
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+      border: 1px solid var(--border);
+      width: 100%;
+      max-width: 390px;
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8fafc;
+    }
+    .modal-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .modal-body { padding: 16px; }
+    .modal-desc {
+      margin: 0 0 12px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .link-btn:hover { text-decoration: underline; }
+
+    /* ─── FOOTER ─── */
+    .site-footer {
+      background: #ffffff;
+      border-top: 2px solid #cbd5e1;
+      padding: 14px 16px;
+      margin-top: auto;
+      text-align: center;
+    }
+    .footer-brand {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 0;
+    }
+    .footer-logo {
+      height: 24px;
+      width: 24px;
+      object-fit: contain;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════ HEADER -->
+<header class="site-header">
+  <div class="tricolor-bar"></div>
+  <div class="container">
+    <div class="header-inner">
+      <div class="brand-group">
+        <img src="./abdm-logo.jpg" alt="ABDM Logo" class="header-logo" onerror="this.style.display='none'">
+        <div style="min-width:0;">
+          <h1 class="header-title">Ayushman Bharat Digital Mission</h1>
+          <p class="header-subtitle">U.T. of Dadra and Nagar Haveli and Daman and Diu</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="toggleAdminCfgBtn" type="button" onclick="toggleAdminConfig()" class="btn btn-outline btn-sm hidden">
+          <i class="fa-solid fa-sliders" style="color:var(--blue);"></i>
+          <span>Admin Settings</span>
+        </button>
+        <button id="adminLoginBtn" type="button" onclick="openAdminModal()" class="btn btn-outline btn-sm">
+          <i class="fa-solid fa-lock" style="color:var(--navy);"></i>
+          <span>Admin Login</span>
+        </button>
+        <button id="adminLogoutBtn" type="button" onclick="adminLogout()" class="btn btn-danger-soft btn-sm hidden">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════════════════ MAIN -->
+<main>
+  <div class="container main-stack">
+
+    <!-- Sub-heading Banner -->
+    <section class="hero-banner">
+      <div>
+        <h2 class="hero-title">
+          <i class="fa-solid fa-qrcode"></i>
+          <span>Scan and Share QR Code Generator</span>
+        </h2>
+        <p class="hero-sub">Generate ABDM Scan &amp; Share OPD Token QR Posters (Single or Bulk Excel to PDF)</p>
+      </div>
+      <span class="hero-pill">
+        <i class="fa-solid fa-mobile-screen-button"></i>
+        <span>Mobile &amp; Print Ready</span>
+      </span>
+    </section>
+
+    <!-- Admin Settings Panel (Visible ONLY to Signed-in Admin) -->
+    <section id="adminConfigSection" class="panel-card card-pad admin-config-card hidden">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px;">
+        <div>
+          <h3 class="section-title" style="margin:0;">
+            <i class="fa-solid fa-shield-halved" style="color:var(--blue);"></i>
+            <span>Admin Configuration (Default QR Template)</span>
+          </h3>
+          <p class="section-sub" style="margin:2px 0 0 0;">Only Admin can modify the Default Text and Default Counter No. below.</p>
+        </div>
+        <button type="button" onclick="openAdminModal('reset')" class="btn btn-outline btn-sm">
+          <i class="fa-solid fa-key"></i> Change Password
+        </button>
+      </div>
+
+      <div class="admin-grid">
+        <div>
+          <label class="field-label" for="admDefaultText">
+            <span>1. Default Text (Base URL)</span>
+          </label>
+          <input id="admDefaultText" class="text-input" type="text" placeholder="https://phr.abdm.gov.in/phr/v3/share-profile">
+        </div>
+        <div>
+          <label class="field-label" for="admDefaultHipId">
+            <span>2. Default / Test HIP ID <span class="field-hint">(Optional)</span></span>
+          </label>
+          <input id="admDefaultHipId" class="text-input" type="text" placeholder="e.g. IN3810000143_3">
+        </div>
+        <div>
+          <label class="field-label" for="admDefaultCounter">
+            <span>3. Default Counter No.</span>
+          </label>
+          <input id="admDefaultCounter" class="text-input" type="text" placeholder="1">
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" onclick="saveAdminSettings()" class="btn btn-primary">
+          <i class="fa-solid fa-floppy-disk"></i> Save Default Settings
+        </button>
+        <button type="button" onclick="resetAdminSettings()" class="btn btn-outline">
+          <i class="fa-solid fa-rotate-left"></i> Reset to Factory Default
+        </button>
+      </div>
+      <div id="adminCfgMsg" class="ok-banner hidden"></div>
+    </section>
+
+    <!-- Mode Switcher -->
+    <div class="mode-tabs" role="tablist">
+      <button id="tabBtnSingle" type="button" class="mode-tab-btn active" onclick="switchMode('single')">
+        <i class="fa-solid fa-qrcode"></i>
+        <span>Single QR Code</span>
+      </button>
+      <button id="tabBtnBulk" type="button" class="mode-tab-btn" onclick="switchMode('bulk')">
+        <i class="fa-solid fa-file-excel"></i>
+        <span>Bulk Excel to PDF</span>
+      </button>
+    </div>
+
+    <!-- ═══════════════════════════════════════ MODE 1: SINGLE QR -->
+    <section id="modeSingle">
+      <div class="single-grid">
+
+        <!-- Left: Inputs + Default Reference -->
+        <div class="panel-card card-pad">
+          <h3 class="section-title">
+            <i class="fa-solid fa-hospital" style="color:var(--blue);"></i>
+            <span>Enter Facility Details</span>
+          </h3>
+          <p class="section-sub">Fill in the Facility Name, HIP ID, and Counter No. to generate your QR Code.</p>
+
+          <!-- Visible Default Text Reference (Read-Only for users, Admin editable) -->
+          <div class="ref-box">
+            <div class="ref-box-head">
+              <span class="ref-badge">
+                <i class="fa-solid fa-link"></i> Default Text (Reference)
+              </span>
+              <span style="font-size:11px; color:#64748b; font-weight:600;">Admin-managed</span>
+            </div>
+            <code id="refDefaultUrlText" class="ref-url-code">https://phr.abdm.gov.in/phr/v3/share-profile</code>
+            <div style="font-size:11px; color:#475569; margin-top:6px;">
+              QR Format: <strong>[Default Text]?hip-id=[HIP ID]&amp;counter-id=[Counter No]</strong>
+            </div>
+          </div>
+
+          <form id="singleQrForm" onsubmit="handleSingleGenerate(event)">
+            <div class="field-group">
+              <label class="field-label" for="inpFacilityName">
+                <span>Name of the Facility <span class="req-star">*</span></span>
+                <span class="field-hint">Shown below QR</span>
+              </label>
+              <input id="inpFacilityName" class="text-input" type="text" placeholder="e.g. CHC Naroli" autocomplete="organization" required>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="inpHipId">
+                <span>HIP ID <span class="req-star">*</span></span>
+                <span class="field-hint">e.g. IN3810000143_3</span>
+              </label>
+              <input id="inpHipId" class="text-input" type="text" placeholder="Enter HIP ID (e.g. IN3810000143_3)" autocapitalize="characters" spellcheck="false" required>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="inpCounterNo">
+                <span>Counter No. <span class="req-star">*</span></span>
+                <span class="field-hint">Default: <strong id="hintDefaultCounter">1</strong> (Editable)</span>
+              </label>
+              <input id="inpCounterNo" class="text-input" type="text" value="1" placeholder="1" inputmode="numeric" required>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-navy btn-mobile-full" style="flex:1 1 180px;">
+                <i class="fa-solid fa-qrcode"></i> Generate QR Code
+              </button>
+              <button type="button" onclick="clearSingleForm()" class="btn btn-outline">
+                <i class="fa-solid fa-eraser"></i> Clear
+              </button>
+            </div>
+            <div id="singleErr" class="err-banner hidden"></div>
+          </form>
+        </div>
+
+        <!-- Right: Live QR Preview & PDF Download -->
+        <div class="panel-card card-pad">
+          <h3 class="section-title">
+            <i class="fa-solid fa-file-pdf" style="color:var(--green);"></i>
+            <span>QR Code Preview &amp; PDF Download</span>
+          </h3>
+          <p class="section-sub">Facility name is displayed below the QR code in both preview and PDF.</p>
+
+          <div id="singlePreviewEmpty" class="qr-preview-empty">
+            <div style="font-size:38px; color:#94a3b8; margin-bottom:8px;">
+              <i class="fa-solid fa-qrcode"></i>
+            </div>
+            <p style="margin:0 0 4px; font-size:14px; font-weight:700; color:#334155;">No QR Code Generated Yet</p>
+            <p style="margin:0; font-size:12px;">Enter Name of the Facility, HIP ID, and Counter No., then tap <strong>Generate QR Code</strong>.</p>
+          </div>
+
+          <div id="singlePreviewReady" class="hidden">
+            <div class="qr-poster">
+              <div class="qr-poster-tricolor"></div>
+              <div class="qr-poster-head">
+                <img src="./abdm-logo.jpg" alt="ABDM Logo" class="qr-poster-logo" onerror="this.style.display='none'">
+                <div>
+                  <p class="qr-poster-org">Ayushman Bharat Digital Mission</p>
+                  <p class="qr-poster-ut">Scan &amp; Share — Instant OPD Token</p>
+                </div>
+              </div>
+              <div class="qr-poster-body">
+                <div class="qr-scan-pill">
+                  <i class="fa-solid fa-camera"></i> Scan with ABHA / PHR App
+                </div>
+                <br>
+                <div class="qr-canvas-wrap">
+                  <canvas id="singleQrCanvas" width="420" height="420"></canvas>
+                </div>
+                <p id="prevFacName" class="qr-facility-name">—</p>
+                <p id="prevMeta" class="qr-meta-line">—</p>
+              </div>
+              <div class="qr-poster-foot">
+                U.T. of Dadra and Nagar Haveli and Daman and Diu
+              </div>
+            </div>
+
+            <div class="payload-box">
+              <div class="payload-head">
+                <span>Generated QR Link</span>
+                <button type="button" onclick="copySingleLink()" class="btn btn-outline btn-sm" style="min-height:28px; padding:3px 9px; font-size:11px;">
+                  <i class="fa-regular fa-copy"></i> <span id="copyLinkTxt">Copy Link</span>
+                </button>
+              </div>
+              <code id="prevQrUrl" class="ref-url-code"></code>
+            </div>
+
+            <div class="download-row">
+              <button type="button" onclick="downloadSinglePDF()" class="btn btn-success">
+                <i class="fa-solid fa-file-pdf"></i> Download PDF
+              </button>
+              <button type="button" onclick="downloadSinglePNG()" class="btn btn-outline">
+                <i class="fa-solid fa-image"></i> Download QR PNG
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════ MODE 2: BULK EXCEL -->
+    <section id="modeBulk" class="hidden">
+      <div class="panel-card card-pad">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;">
+          <div>
+            <h3 class="section-title" style="margin:0;">
+              <i class="fa-solid fa-file-excel" style="color:var(--green);"></i>
+              <span>Bulk QR Code Generation (Excel / CSV)</span>
+            </h3>
+            <p class="section-sub" style="margin:3px 0 0 0;">
+              Upload an Excel file with 3 columns: <strong>Name of the Facility</strong>, <strong>HIP ID</strong>, and <strong>Counter No</strong>.
+            </p>
+          </div>
+          <button type="button" onclick="downloadSampleExcel()" class="btn btn-outline btn-sm">
+            <i class="fa-solid fa-download" style="color:var(--green);"></i> Download Sample Excel
+          </button>
+        </div>
+
+        <input id="bulkFileInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleBulkFileSelect(this.files[0])">
+        <div id="bulkDropZone" class="upload-zone"
+             onclick="document.getElementById('bulkFileInput').click()"
+             ondragover="event.preventDefault(); this.classList.add('dragover')"
+             ondragleave="this.classList.remove('dragover')"
+             ondrop="event.preventDefault(); this.classList.remove('dragover'); handleBulkFileSelect(event.dataTransfer.files[0])">
+          <div style="font-size:28px; color:var(--green); margin-bottom:6px;">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+          </div>
+          <p id="bulkZoneTitle" style="margin:0 0 3px; font-size:14px; font-weight:700; color:#1e293b;">
+            Tap to Upload Excel (.xlsx / .xls / .csv)
+          </p>
+          <p id="bulkZoneSub" style="margin:0; font-size:12px; color:#64748b;">
+            Required columns: Name of the Facility, HIP ID, Counter No (blank Counter No defaults to <span id="bulkDefCounterSpan">1</span>)
+          </p>
+        </div>
+
+        <div id="bulkErr" class="err-banner hidden"></div>
+
+        <div id="bulkResultsWrap" class="hidden">
+          <div class="bulk-toolbar">
+            <div style="font-size:13px; font-weight:700; color:var(--navy);">
+              <i class="fa-solid fa-circle-check" style="color:var(--green);"></i>
+              <span id="bulkCountSummary">0 Facilities Ready</span>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; width:100%; max-width:560px; justify-content:flex-end;">
+              <select id="bulkPdfLayout" class="select-input" aria-label="PDF Layout" style="flex:1 1 180px;">
+                <option value="1">PDF Layout: 1 QR Poster per Page</option>
+                <option value="4">PDF Layout: 4 QR Cards per Page (2×2)</option>
+              </select>
+              <button type="button" onclick="downloadBulkPDF()" class="btn btn-success" style="flex:1 1 170px;">
+                <i class="fa-solid fa-file-pdf"></i> Download All PDF
+              </button>
+              <button type="button" onclick="clearBulkData()" class="btn btn-danger-soft btn-sm">
+                <i class="fa-solid fa-xmark"></i> Clear
+              </button>
+            </div>
+          </div>
+
+          <div id="bulkCardsGrid" class="bulk-cards-grid"></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<!-- ══════════════════════════════════════════════════════ FOOTER -->
+<footer class="site-footer">
+  <p class="footer-brand">
+    <img src="./abdm-logo.jpg" alt="ABDM Logo" class="footer-logo" onerror="this.style.display='none'">
+    <span>Developed by: PMU ABDM, DNH and DD</span>
+  </p>
+</footer>
+
+<!-- ══════════════════════════════════════════════════════ ADMIN LOGIN MODAL -->
+<div id="adminModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeAdminModal()">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+    <div class="modal-head">
+      <h3 id="adminModalTitle" class="modal-title">
+        <i class="fa-solid fa-shield-halved" style="color:var(--blue);"></i>
+        <span id="adminModalTitleTxt">Admin Login</span>
+      </h3>
+      <button type="button" onclick="closeAdminModal()" class="btn btn-outline btn-sm" style="min-height:30px; padding:4px 9px; font-size:11px;">✕</button>
+    </div>
+
+    <!-- Sign In View -->
+    <form id="adminLoginForm" class="modal-body" onsubmit="handleAdminLogin(event)">
+      <p class="modal-desc">Sign in as Admin to edit the Default Text (URL) or Default Counter No.</p>
+      <div id="adminLoginErr" class="err-banner hidden" style="margin-top:0; margin-bottom:10px;"></div>
+      <div id="adminLoginMsg" class="ok-banner hidden" style="margin-top:0; margin-bottom:10px;"></div>
+      <div class="field-group">
+        <label class="field-label" for="adminUser">Username</label>
+        <input id="adminUser" class="text-input" type="text" autocomplete="username" placeholder="Enter admin username" required>
+      </div>
+      <div class="field-group" style="margin-bottom:14px;">
+        <label class="field-label" for="adminPass">Password</label>
+        <input id="adminPass" class="text-input" type="password" autocomplete="current-password" placeholder="Enter password" required>
+      </div>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+        <button type="button" onclick="setAdminModalMode('reset')" class="link-btn">Forgot / Reset Password?</button>
+        <div style="display:flex; gap:8px;">
+          <button type="button" onclick="closeAdminModal()" class="btn btn-outline btn-sm">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">
+            <i class="fa-solid fa-right-to-bracket"></i> Sign In
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <!-- Reset / Change Password View -->
+    <form id="adminResetForm" class="modal-body hidden" onsubmit="handlePasswordReset(event)">
+      <p class="modal-desc">Enter your username and either your <strong>current password</strong> or <strong>Recovery Key</strong> to set a new password in this browser.</p>
+      <div id="adminResetErr" class="err-banner hidden" style="margin-top:0; margin-bottom:10px;"></div>
+      <div id="adminResetMsg" class="ok-banner hidden" style="margin-top:0; margin-bottom:10px;"></div>
+      <div class="field-group">
+        <label class="field-label" for="resetUser">Username</label>
+        <input id="resetUser" class="text-input" type="text" autocomplete="username" placeholder="Enter admin username" required>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="resetSecret">Current Password or Recovery Key</label>
+        <input id="resetSecret" class="text-input" type="password" placeholder="Current password or recovery key" required>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="resetNewPass">New Password</label>
+        <input id="resetNewPass" class="text-input" type="password" autocomplete="new-password" placeholder="Minimum 6 characters" required>
+      </div>
+      <div class="field-group" style="margin-bottom:14px;">
+        <label class="field-label" for="resetConfirmPass">Confirm New Password</label>
+        <input id="resetConfirmPass" class="text-input" type="password" autocomplete="new-password" placeholder="Re-enter new password" required>
+      </div>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+        <div style="display:flex; gap:10px;">
+          <button id="backToLoginBtn" type="button" onclick="setAdminModalMode('login')" class="link-btn">← Back to Login</button>
+          <button type="button" onclick="restoreDefaultPassword()" class="link-btn" style="color:#64748b;">Restore Default</button>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">
+          <i class="fa-solid fa-key"></i> Update Password
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+// =====================================================================
+// FACTORY DEFAULTS & ADMIN AUTH (Same credentials as HMIS Dashboard)
+// =====================================================================
+const FACTORY_DEFAULT_URL     = 'https://phr.abdm.gov.in/phr/v3/share-profile';
+const FACTORY_DEFAULT_HIP_ID  = '';
+const FACTORY_DEFAULT_COUNTER = '1';
+
+const ADMIN_USER_HASH         = 'e9e32339fb2814e981093d286968f9b959ec997be00d26d7466eee41dcc6e263';
+const ADMIN_DEFAULT_PASS_HASH = '8fdfcb9510a2f7b5e01b2192fe405a47f19e57a6a04e5fdd13fa73b6ec8af466';
+const ADMIN_RECOVERY_HASH     = 'd9a548bf6f2123fafcfe0bf7b59a202c5e064eae9c6413ef70b7c4c4a716b753';
+
+const ADMIN_SESSION_KEY       = 'abdm_qr_admin_session_v1';
+const ADMIN_PASS_STORE_KEY    = 'abdm_qr_admin_pass_hash_v1';
+const SETTINGS_STORE_KEY      = 'abdm_qr_default_settings_v1';
+
+let isAdminLoggedIn = sessionStorage.getItem(ADMIN_SESSION_KEY) === '1';
+let activeSettings = loadSettings();
+let currentSingleItem = null; // { facilityName, hipId, counterNo, qrText }
+let bulkItems = [];           // [{ facilityName, hipId, counterNo, qrText }]
+let cachedLogoDataUrl = null;
+
+function loadSettings() {
+  try {
+    const raw = localStorage.getItem(SETTINGS_STORE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        defaultText: String(parsed.defaultText || FACTORY_DEFAULT_URL).trim() || FACTORY_DEFAULT_URL,
+        defaultHipId: String(parsed.defaultHipId || '').trim(),
+        defaultCounter: String(parsed.defaultCounter || FACTORY_DEFAULT_COUNTER).trim() || FACTORY_DEFAULT_COUNTER
+      };
+    }
+  } catch (e) {}
+  return {
+    defaultText: FACTORY_DEFAULT_URL,
+    defaultHipId: FACTORY_DEFAULT_HIP_ID,
+    defaultCounter: FACTORY_DEFAULT_COUNTER
+  };
+}
+
+function getActiveAdminPassHash() {
+  return localStorage.getItem(ADMIN_PASS_STORE_KEY) || ADMIN_DEFAULT_PASS_HASH;
+}
+
+// Pure-JS SHA-256 so admin login works reliably on file:// and http(s)://
+function sha256Hex(ascii) {
+  const bytes = new TextEncoder().encode(String(ascii));
+  const K = [
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+  ];
+  const H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const bitLen = bytes.length * 8;
+  const paddedLen = Math.ceil((bytes.length + 9) / 64) * 64;
+  const buf = new Uint8Array(paddedLen);
+  buf.set(bytes);
+  buf[bytes.length] = 0x80;
+  const view = new DataView(buf.buffer);
+  view.setUint32(paddedLen - 4, bitLen >>> 0, false);
+  view.setUint32(paddedLen - 8, Math.floor(bitLen / 0x100000000), false);
+  const rrot = (v, n) => (v >>> n) | (v << (32 - n));
+  const W = new Int32Array(64);
+  for (let i = 0; i < paddedLen; i += 64) {
+    for (let t = 0; t < 16; t++) W[t] = view.getInt32(i + t * 4, false);
+    for (let t = 16; t < 64; t++) {
+      const s0 = rrot(W[t-15], 7) ^ rrot(W[t-15], 18) ^ (W[t-15] >>> 3);
+      const s1 = rrot(W[t-2], 17) ^ rrot(W[t-2], 19) ^ (W[t-2] >>> 10);
+      W[t] = (W[t-16] + s0 + W[t-7] + s1) | 0;
+    }
+    let [a,b,c,d,e,f,g,h] = H;
+    for (let t = 0; t < 64; t++) {
+      const S1 = rrot(e, 6) ^ rrot(e, 11) ^ rrot(e, 25);
+      const ch = (e & f) ^ (~e & g);
+      const temp1 = (h + S1 + ch + K[t] + W[t]) | 0;
+      const S0 = rrot(a, 2) ^ rrot(a, 13) ^ rrot(a, 22);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const temp2 = (S0 + maj) | 0;
+      h = g; g = f; f = e; e = (d + temp1) | 0;
+      d = c; c = b; b = a; a = (temp1 + temp2) | 0;
+    }
+    H[0]=(H[0]+a)|0; H[1]=(H[1]+b)|0; H[2]=(H[2]+c)|0; H[3]=(H[3]+d)|0;
+    H[4]=(H[4]+e)|0; H[5]=(H[5]+f)|0; H[6]=(H[6]+g)|0; H[7]=(H[7]+h)|0;
+  }
+  return H.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+}
+
+// =====================================================================
+// ADMIN MODAL & SETTINGS UI
+// =====================================================================
+function setAdminModalMode(mode) {
+  const isReset = mode === 'reset';
+  document.getElementById('adminLoginForm').classList.toggle('hidden', isReset);
+  document.getElementById('adminResetForm').classList.toggle('hidden', !isReset);
+  document.getElementById('adminModalTitleTxt').textContent = isReset ? 'Reset / Change Password' : 'Admin Login';
+  ['adminLoginErr', 'adminLoginMsg', 'adminResetErr', 'adminResetMsg'].forEach(id => {
+    document.getElementById(id).classList.add('hidden');
+  });
+  document.getElementById('backToLoginBtn').classList.toggle('hidden', isAdminLoggedIn);
+  if (isReset) {
+    document.getElementById('resetUser').value = '';
+    document.getElementById('resetSecret').value = '';
+    document.getElementById('resetNewPass').value = '';
+    document.getElementById('resetConfirmPass').value = '';
+    setTimeout(() => document.getElementById('resetUser').focus(), 40);
+  } else {
+    document.getElementById('adminUser').value = '';
+    document.getElementById('adminPass').value = '';
+    setTimeout(() => document.getElementById('adminUser').focus(), 40);
+  }
+}
+
+function openAdminModal(mode = 'login') {
+  document.getElementById('adminModal').classList.remove('hidden');
+  setAdminModalMode(mode);
+}
+
+function closeAdminModal() {
+  document.getElementById('adminModal').classList.add('hidden');
+}
+
+function handleAdminLogin(e) {
+  e.preventDefault();
+  const u = document.getElementById('adminUser').value.trim();
+  const p = document.getElementById('adminPass').value;
+  if (sha256Hex(u) === ADMIN_USER_HASH && sha256Hex(p) === getActiveAdminPassHash()) {
+    isAdminLoggedIn = true;
+    sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
+    closeAdminModal();
+    updateAdminUI(true);
+  } else {
+    const err = document.getElementById('adminLoginErr');
+    err.textContent = 'Invalid username or password.';
+    err.classList.remove('hidden');
+  }
+}
+
+function handlePasswordReset(e) {
+  e.preventDefault();
+  const err = document.getElementById('adminResetErr');
+  const msg = document.getElementById('adminResetMsg');
+  err.classList.add('hidden');
+  msg.classList.add('hidden');
+
+  const u = document.getElementById('resetUser').value.trim();
+  const secret = document.getElementById('resetSecret').value;
+  const np = document.getElementById('resetNewPass').value;
+  const cp = document.getElementById('resetConfirmPass').value;
+
+  if (sha256Hex(u) !== ADMIN_USER_HASH) {
+    err.textContent = 'Invalid admin username.';
+    err.classList.remove('hidden');
+    return;
+  }
+  const secretHash = sha256Hex(secret);
+  if (secretHash !== getActiveAdminPassHash() && secretHash !== ADMIN_RECOVERY_HASH) {
+    err.textContent = 'Current password or Recovery Key is incorrect.';
+    err.classList.remove('hidden');
+    return;
+  }
+  if (np.length < 6) {
+    err.textContent = 'New password must be at least 6 characters.';
+    err.classList.remove('hidden');
+    return;
+  }
+  if (np !== cp) {
+    err.textContent = 'New passwords do not match.';
+    err.classList.remove('hidden');
+    return;
+  }
+
+  localStorage.setItem(ADMIN_PASS_STORE_KEY, sha256Hex(np));
+  if (!isAdminLoggedIn) {
+    setAdminModalMode('login');
+    const loginMsg = document.getElementById('adminLoginMsg');
+    loginMsg.textContent = 'Password updated successfully for this browser. Please sign in.';
+    loginMsg.classList.remove('hidden');
+  } else {
+    msg.textContent = 'Password updated successfully for this browser.';
+    msg.classList.remove('hidden');
+    document.getElementById('resetSecret').value = '';
+    document.getElementById('resetNewPass').value = '';
+    document.getElementById('resetConfirmPass').value = '';
+  }
+}
+
+function restoreDefaultPassword() {
+  const err = document.getElementById('adminResetErr');
+  const msg = document.getElementById('adminResetMsg');
+  err.classList.add('hidden');
+  msg.classList.add('hidden');
+
+  const u = document.getElementById('resetUser').value.trim();
+  const secret = document.getElementById('resetSecret').value;
+  if (sha256Hex(u) !== ADMIN_USER_HASH) {
+    err.textContent = 'Enter your admin username above first.';
+    err.classList.remove('hidden');
+    return;
+  }
+  const secretHash = sha256Hex(secret);
+  if (secretHash !== getActiveAdminPassHash() && secretHash !== ADMIN_RECOVERY_HASH) {
+    err.textContent = 'Enter current password or Recovery Key to restore default.';
+    err.classList.remove('hidden');
+    return;
+  }
+  localStorage.removeItem(ADMIN_PASS_STORE_KEY);
+  if (!isAdminLoggedIn) {
+    setAdminModalMode('login');
+    const loginMsg = document.getElementById('adminLoginMsg');
+    loginMsg.textContent = 'Default password restored for this browser. Please sign in.';
+    loginMsg.classList.remove('hidden');
+  } else {
+    msg.textContent = 'Default password restored for this browser.';
+    msg.classList.remove('hidden');
+    document.getElementById('resetSecret').value = '';
+  }
+}
+
+function adminLogout() {
+  isAdminLoggedIn = false;
+  sessionStorage.removeItem(ADMIN_SESSION_KEY);
+  updateAdminUI(false);
+}
+
+function updateAdminUI(openConfig) {
+  document.getElementById('adminLoginBtn').classList.toggle('hidden', isAdminLoggedIn);
+  document.getElementById('adminLogoutBtn').classList.toggle('hidden', !isAdminLoggedIn);
+  document.getElementById('toggleAdminCfgBtn').classList.toggle('hidden', !isAdminLoggedIn);
+  const sec = document.getElementById('adminConfigSection');
+  if (!isAdminLoggedIn) {
+    sec.classList.add('hidden');
+  } else if (openConfig) {
+    sec.classList.remove('hidden');
+    syncAdminInputs();
+  }
+}
+
+function toggleAdminConfig() {
+  if (!isAdminLoggedIn) { openAdminModal('login'); return; }
+  const sec = document.getElementById('adminConfigSection');
+  sec.classList.toggle('hidden');
+  if (!sec.classList.contains('hidden')) syncAdminInputs();
+}
+
+function syncAdminInputs() {
+  document.getElementById('admDefaultText').value    = activeSettings.defaultText;
+  document.getElementById('admDefaultHipId').value   = activeSettings.defaultHipId;
+  document.getElementById('admDefaultCounter').value = activeSettings.defaultCounter;
+}
+
+function applySettingsToUI(resetCounterInput) {
+  document.getElementById('refDefaultUrlText').textContent = activeSettings.defaultText;
+  document.getElementById('hintDefaultCounter').textContent = activeSettings.defaultCounter;
+  document.getElementById('bulkDefCounterSpan').textContent = activeSettings.defaultCounter;
+  if (resetCounterInput || !document.getElementById('inpCounterNo').value.trim()) {
+    document.getElementById('inpCounterNo').value = activeSettings.defaultCounter;
+  }
+  if (activeSettings.defaultHipId && !document.getElementById('inpHipId').value.trim()) {
+    document.getElementById('inpHipId').value = activeSettings.defaultHipId;
+  }
+}
+
+function saveAdminSettings() {
+  if (!isAdminLoggedIn) return;
+  const txt = document.getElementById('admDefaultText').value.trim() || FACTORY_DEFAULT_URL;
+  const hip = document.getElementById('admDefaultHipId').value.trim();
+  const cnt = document.getElementById('admDefaultCounter').value.trim() || FACTORY_DEFAULT_COUNTER;
+
+  activeSettings = { defaultText: txt, defaultHipId: hip, defaultCounter: cnt };
+  localStorage.setItem(SETTINGS_STORE_KEY, JSON.stringify(activeSettings));
+  applySettingsToUI(true);
+
+  const msg = document.getElementById('adminCfgMsg');
+  msg.textContent = 'Default settings saved for this browser.';
+  msg.classList.remove('hidden');
+  setTimeout(() => msg.classList.add('hidden'), 3500);
+
+  if (currentSingleItem) {
+    currentSingleItem.qrText = buildQrPayload(currentSingleItem.hipId, currentSingleItem.counterNo);
+    renderSinglePreview(currentSingleItem);
+  }
+  if (bulkItems.length) {
+    bulkItems = bulkItems.map(item => ({
+      ...item,
+      qrText: buildQrPayload(item.hipId, item.counterNo)
+    }));
+    renderBulkGrid();
+  }
+}
+
+function resetAdminSettings() {
+  if (!isAdminLoggedIn) return;
+  localStorage.removeItem(SETTINGS_STORE_KEY);
+  activeSettings = {
+    defaultText: FACTORY_DEFAULT_URL,
+    defaultHipId: FACTORY_DEFAULT_HIP_ID,
+    defaultCounter: FACTORY_DEFAULT_COUNTER
+  };
+  syncAdminInputs();
+  applySettingsToUI(true);
+
+  const msg = document.getElementById('adminCfgMsg');
+  msg.textContent = 'Restored factory default URL and Counter No (1).';
+  msg.classList.remove('hidden');
+  setTimeout(() => msg.classList.add('hidden'), 3500);
+}
+
+// =====================================================================
+// QR PAYLOAD & CANVAS RENDERER
+// =====================================================================
+function buildQrPayload(hipId, counterNo) {
+  const cleanHip = String(hipId || '').trim();
+  const cleanCnt = String(counterNo || '').trim() || activeSettings.defaultCounter || '1';
+  let base = String(activeSettings.defaultText || FACTORY_DEFAULT_URL).trim();
+
+  if (base.includes('{HIP_ID}') || base.includes('{COUNTER_ID}')) {
+    return base
+      .replace(/\{HIP_ID\}/g, encodeURIComponent(cleanHip))
+      .replace(/\{COUNTER_ID\}/g, encodeURIComponent(cleanCnt));
+  }
+
+  // Strip accidental trailing ? or & if admin edited base URL
+  base = base.replace(/[?&]+$/, '');
+  const sep = base.includes('?') ? '&' : '?';
+  return `${base}${sep}hip-id=${encodeURIComponent(cleanHip)}&counter-id=${encodeURIComponent(cleanCnt)}`;
+}
+
+function drawQrToCanvas(canvas, text, pxSize = 420) {
+  if (typeof qrcode !== 'function') {
+    throw new Error('QR library failed to load. Please check internet connection and refresh.');
+  }
+  const qr = qrcode(0, 'M');
+  qr.addData(String(text));
+  qr.make();
+
+  const count = qr.getModuleCount();
+  const quietModules = 2;
+  const totalModules = count + quietModules * 2;
+  const scale = Math.max(2, Math.floor(pxSize / totalModules));
+  const actualSize = totalModules * scale;
+
+  canvas.width = actualSize;
+  canvas.height = actualSize;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, actualSize, actualSize);
+  ctx.fillStyle = '#0f172a';
+
+  for (let r = 0; r < count; r++) {
+    for (let c = 0; c < count; c++) {
+      if (qr.isDark(r, c)) {
+        ctx.fillRect((c + quietModules) * scale, (r + quietModules) * scale, scale, scale);
+      }
+    }
+  }
+  return canvas.toDataURL('image/png');
+}
+
+// =====================================================================
+// MODE SWITCH & SINGLE QR LOGIC
+// =====================================================================
+function switchMode(mode) {
+  const isSingle = mode === 'single';
+  document.getElementById('modeSingle').classList.toggle('hidden', !isSingle);
+  document.getElementById('modeBulk').classList.toggle('hidden', isSingle);
+  document.getElementById('tabBtnSingle').classList.toggle('active', isSingle);
+  document.getElementById('tabBtnBulk').classList.toggle('active', !isSingle);
+}
+
+function handleSingleGenerate(e) {
+  e.preventDefault();
+  const errEl = document.getElementById('singleErr');
+  errEl.classList.add('hidden');
+
+  const facilityName = document.getElementById('inpFacilityName').value.trim();
+  const hipId        = document.getElementById('inpHipId').value.trim();
+  const counterNo    = document.getElementById('inpCounterNo').value.trim() || activeSettings.defaultCounter || '1';
+
+  if (!facilityName || !hipId) {
+    errEl.textContent = 'Please enter both Name of the Facility and HIP ID.';
+    errEl.classList.remove('hidden');
+    return;
+  }
+
+  document.getElementById('inpCounterNo').value = counterNo;
+  const qrText = buildQrPayload(hipId, counterNo);
+  currentSingleItem = { facilityName, hipId, counterNo, qrText };
+  renderSinglePreview(currentSingleItem);
+
+  if (window.innerWidth < 900) {
+    document.getElementById('singlePreviewReady').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+
+function renderSinglePreview(item) {
+  const errEl = document.getElementById('singleErr');
+  try {
+    const canvas = document.getElementById('singleQrCanvas');
+    drawQrToCanvas(canvas, item.qrText, 480);
+
+    document.getElementById('prevFacName').textContent = item.facilityName;
+    document.getElementById('prevMeta').textContent    = `Counter No: ${item.counterNo}  •  HIP ID: ${item.hipId}`;
+    document.getElementById('prevQrUrl').textContent   = item.qrText;
+
+    document.getElementById('singlePreviewEmpty').classList.add('hidden');
+    document.getElementById('singlePreviewReady').classList.remove('hidden');
+  } catch (err) {
+    errEl.textContent = err.message || 'Unable to generate QR code.';
+    errEl.classList.remove('hidden');
+  }
+}
+
+function clearSingleForm() {
+  document.getElementById('inpFacilityName').value = '';
+  document.getElementById('inpHipId').value = activeSettings.defaultHipId || '';
+  document.getElementById('inpCounterNo').value = activeSettings.defaultCounter || '1';
+  document.getElementById('singleErr').classList.add('hidden');
+  document.getElementById('singlePreviewReady').classList.add('hidden');
+  document.getElementById('singlePreviewEmpty').classList.remove('hidden');
+  currentSingleItem = null;
+}
+
+function copySingleLink() {
+  if (!currentSingleItem) return;
+  const txtEl = document.getElementById('copyLinkTxt');
+  const markCopied = () => {
+    txtEl.textContent = 'Copied!';
+    setTimeout(() => { txtEl.textContent = 'Copy Link'; }, 1800);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(currentSingleItem.qrText).then(markCopied).catch(() => {});
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = currentSingleItem.qrText;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    markCopied();
+  }
+}
+
+function safeFileSlug(str) {
+  return String(str || 'Facility').trim().replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 50) || 'Facility';
+}
+
+function downloadSinglePNG() {
+  if (!currentSingleItem) return;
+  const srcCanvas = document.getElementById('singleQrCanvas');
+  // Create a clean labeled PNG card (QR + Facility Name below QR)
+  const out = document.createElement('canvas');
+  const w = 640, pad = 44;
+  const ctx = out.getContext('2d');
+  ctx.font = 'bold 26px Inter, sans-serif';
+  const lines = wrapCanvasText(ctx, currentSingleItem.facilityName, w - pad * 2);
+  const textBlockH = lines.length * 34 + 44;
+  out.width = w;
+  out.height = 500 + textBlockH;
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, out.width, out.height);
+  ctx.drawImage(srcCanvas, (w - 440) / 2, 28, 440, 440);
+
+  ctx.fillStyle = '#0f3c6e';
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 26px Inter, sans-serif';
+  let y = 502;
+  for (const line of lines) {
+    ctx.fillText(line, w / 2, y);
+    y += 34;
+  }
+  ctx.fillStyle = '#475569';
+  ctx.font = '600 16px Inter, sans-serif';
+  ctx.fillText(`Counter No: ${currentSingleItem.counterNo}  |  HIP ID: ${currentSingleItem.hipId}`, w / 2, y + 6);
+
+  const a = document.createElement('a');
+  a.href = out.toDataURL('image/png');
+  a.download = `QR_${safeFileSlug(currentSingleItem.facilityName)}_Counter_${safeFileSlug(currentSingleItem.counterNo)}.png`;
+  a.click();
+}
+
+function wrapCanvasText(ctx, text, maxWidth) {
+  const words = String(text || '').split(/\s+/);
+  const lines = [];
+  let line = '';
+  for (const w of words) {
+    const test = line ? line + ' ' + w : w;
+    if (ctx.measureText(test).width > maxWidth && line) {
+      lines.push(line);
+      line = w;
+    } else {
+      line = test;
+    }
+  }
+  if (line) lines.push(line);
+  return lines.length ? lines : [''];
+}
+
+// =====================================================================
+// PDF GENERATION (SINGLE & BULK) via jsPDF
+// =====================================================================
+function getLogoDataUrl() {
+  if (cachedLogoDataUrl !== null) return Promise.resolve(cachedLogoDataUrl);
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const c = document.createElement('canvas');
+        c.width = img.naturalWidth || 120;
+        c.height = img.naturalHeight || 120;
+        c.getContext('2d').drawImage(img, 0, 0);
+        cachedLogoDataUrl = c.toDataURL('image/jpeg', 0.92);
+      } catch (e) {
+        cachedLogoDataUrl = '';
+      }
+      resolve(cachedLogoDataUrl);
+    };
+    img.onerror = () => {
+      cachedLogoDataUrl = '';
+      resolve('');
+    };
+    img.src = './abdm-logo.jpg';
+  });
+}
+
+function renderPosterCardInPdf(doc, item, x, y, w, h, logoDataUrl, compact) {
+  const off = document.createElement('canvas');
+  const qrDataUrl = drawQrToCanvas(off, item.qrText, 600);
+
+  // Outer card frame
+  doc.setFillColor(255, 255, 255);
+  doc.setDrawColor(15, 60, 110);
+  doc.setLineWidth(compact ? 0.55 : 0.85);
+  doc.roundedRect(x, y, w, h, 3, 3, 'FD');
+
+  // Top tricolor bar
+  const barH = compact ? 1.8 : 2.8;
+  doc.setFillColor(249, 115, 22);
+  doc.rect(x, y, w / 3, barH, 'F');
+  doc.setFillColor(2, 132, 199);
+  doc.rect(x + w / 3, y, w / 3, barH, 'F');
+  doc.setFillColor(5, 150, 105);
+  doc.rect(x + (2 * w) / 3, y, w / 3, barH, 'F');
+
+  // Header band
+  const headH = compact ? 17 : 28;
+  doc.setFillColor(248, 250, 252);
+  doc.rect(x + 0.5, y + barH, w - 1, headH, 'F');
+
+  if (logoDataUrl) {
+    const logoSize = compact ? 11 : 17;
+    const logoX = x + (compact ? 4.5 : 10);
+    const logoY = y + barH + (headH - logoSize) / 2;
+    try { doc.addImage(logoDataUrl, 'JPEG', logoX, logoY, logoSize, logoSize); } catch (e) {}
+  }
+
+  const cx = x + w / 2 + (logoDataUrl ? (compact ? 4 : 6) : 0);
+  doc.setTextColor(15, 60, 110);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(compact ? 10 : 16);
+  doc.text('Ayushman Bharat Digital Mission', cx, y + barH + (compact ? 7.5 : 11.5), { align: 'center' });
+
+  doc.setTextColor(71, 85, 105);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(compact ? 7.2 : 10.5);
+  doc.text('Scan & Share — Instant OPD Token', cx, y + barH + (compact ? 13 : 19), { align: 'center' });
+
+  // Scan pill label
+  const pillY = y + barH + headH + (compact ? 4 : 9);
+  const pillW = compact ? 46 : 74;
+  const pillH = compact ? 6.2 : 8.5;
+  doc.setFillColor(239, 246, 255);
+  doc.setDrawColor(191, 219, 254);
+  doc.setLineWidth(0.35);
+  doc.roundedRect(x + (w - pillW) / 2, pillY, pillW, pillH, 3, 3, 'FD');
+  doc.setTextColor(29, 78, 216);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(compact ? 6.8 : 9.5);
+  doc.text('SCAN WITH ABHA / PHR APP', x + w / 2, pillY + (compact ? 4.3 : 5.9), { align: 'center' });
+
+  // QR Image
+  const footH = compact ? 8 : 13;
+  const availH = h - (barH + headH + pillH + footH + (compact ? 25 : 42));
+  const qrSize = Math.min(w * (compact ? 0.62 : 0.66), Math.max(compact ? 42 : 85, availH));
+  const qrX = x + (w - qrSize) / 2;
+  const qrY = pillY + pillH + (compact ? 4 : 8);
+
+  doc.setDrawColor(226, 232, 240);
+  doc.setLineWidth(0.4);
+  doc.roundedRect(qrX - 2, qrY - 2, qrSize + 4, qrSize + 4, 2, 2, 'S');
+  doc.addImage(qrDataUrl, 'PNG', qrX, qrY, qrSize, qrSize);
+
+  // Facility Name below QR
+  doc.setTextColor(15, 60, 110);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(compact ? 10.5 : 17);
+  const nameLines = doc.splitTextToSize(item.facilityName, w - (compact ? 10 : 20)).slice(0, 2);
+  let textY = qrY + qrSize + (compact ? 8 : 14);
+  for (const line of nameLines) {
+    doc.text(line, x + w / 2, textY, { align: 'center' });
+    textY += compact ? 4.6 : 7.5;
+  }
+
+  // Counter No & HIP ID below Facility Name
+  doc.setTextColor(71, 85, 105);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(compact ? 7.5 : 11);
+  doc.text(`Counter No: ${item.counterNo}   |   HIP ID: ${item.hipId}`, x + w / 2, textY + (compact ? 1 : 2.5), { align: 'center' });
+
+  // Footer band
+  doc.setFillColor(15, 60, 110);
+  doc.rect(x, y + h - footH, w, footH, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(compact ? 6.8 : 10);
+  doc.text('U.T. of Dadra and Nagar Haveli and Daman and Diu', x + w / 2, y + h - (compact ? 2.6 : 4.6), { align: 'center' });
+}
+
+async function generatePdfForItems(items, layoutPerPage, fileName) {
+  if (!window.jspdf || !window.jspdf.jsPDF) {
+    alert('PDF library failed to load. Please check internet connection and refresh.');
+    return;
+  }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const logoDataUrl = await getLogoDataUrl();
+
+  const pageW = 210, pageH = 297;
+
+  if (layoutPerPage === 4) {
+    const margin = 10, gap = 8;
+    const cardW = (pageW - margin * 2 - gap) / 2;   // 91mm
+    const cardH = (pageH - margin * 2 - gap) / 2;   // 134.5mm
+    items.forEach((item, idx) => {
+      if (idx > 0 && idx % 4 === 0) doc.addPage();
+      const slot = idx % 4;
+      const col = slot % 2;
+      const row = Math.floor(slot / 2);
+      const x = margin + col * (cardW + gap);
+      const y = margin + row * (cardH + gap);
+      renderPosterCardInPdf(doc, item, x, y, cardW, cardH, logoDataUrl, true);
+    });
+  } else {
+    const marginX = 20, marginY = 20;
+    const cardW = pageW - marginX * 2;  // 170mm
+    const cardH = pageH - marginY * 2;  // 257mm
+    items.forEach((item, idx) => {
+      if (idx > 0) doc.addPage();
+      renderPosterCardInPdf(doc, item, marginX, marginY, cardW, cardH, logoDataUrl, false);
+    });
+  }
+
+  doc.save(fileName);
+}
+
+async function downloadSinglePDF() {
+  if (!currentSingleItem) return;
+  const fname = `QR_${safeFileSlug(currentSingleItem.facilityName)}_Counter_${safeFileSlug(currentSingleItem.counterNo)}.pdf`;
+  await generatePdfForItems([currentSingleItem], 1, fname);
+}
+
+// =====================================================================
+// BULK EXCEL UPLOAD & PDF EXPORT
+// =====================================================================
+function downloadSampleExcel() {
+  if (typeof XLSX === 'undefined') {
+    alert('Excel library failed to load. Please check internet connection.');
+    return;
+  }
+  const rows = [
+    { 'Name of the Facility': 'CHC Naroli', 'HIP ID': 'IN3810000025_1', 'Counter No': activeSettings.defaultCounter || '1' },
+    { 'Name of the Facility': 'Sub District Hospital Daman', 'HIP ID': 'IN3810000143_3', 'Counter No': '2' }
+  ];
+  const ws = XLSX.utils.json_to_sheet(rows);
+  ws['!cols'] = [{ wch: 34 }, { wch: 22 }, { wch: 14 }];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'QR_Facilities');
+  XLSX.writeFile(wb, 'Scan_Share_QR_Sample_Template.xlsx');
+}
+
+function normColKey(k) {
+  return String(k || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+function pickField(row, candidates) {
+  const keys = Object.keys(row || {});
+  for (const cand of candidates) {
+    const target = normColKey(cand);
+    const match = keys.find(k => normColKey(k) === target);
+    if (match !== undefined && String(row[match] ?? '').trim() !== '') {
+      return String(row[match]).trim();
+    }
+  }
+  return '';
+}
+
+function handleBulkFileSelect(file) {
+  if (!file) return;
+  const errEl = document.getElementById('bulkErr');
+  errEl.classList.add('hidden');
+
+  if (typeof XLSX === 'undefined') {
+    errEl.textContent = 'Excel parser library failed to load. Refresh the page and try again.';
+    errEl.classList.remove('hidden');
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+      const firstSheet = wb.Sheets[wb.SheetNames[0]];
+      const rawRows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+
+      if (!rawRows.length) {
+        throw new Error('The uploaded Excel/CSV file is empty.');
+      }
+
+      const parsed = [];
+      let skipped = 0;
+
+      for (const r of rawRows) {
+        const facName = pickField(r, ['Name of the Facility', 'Name of Facility', 'Facility Name', 'Facility', 'Name']);
+        const hipId   = pickField(r, ['HIP ID', 'HIPID', 'HP ID', 'HPID', 'HFR ID', 'HFRID', 'Facility ID']);
+        const cnt     = pickField(r, ['Counter No', 'Counter No.', 'Counter ID', 'Counter', 'Counter Number']) || activeSettings.defaultCounter || '1';
+
+        if (!facName || !hipId) {
+          skipped++;
+          continue;
+        }
+        parsed.push({
+          facilityName: facName,
+          hipId: hipId,
+          counterNo: cnt,
+          qrText: buildQrPayload(hipId, cnt)
+        });
+      }
+
+      if (!parsed.length) {
+        throw new Error('No valid rows found. Ensure columns are named "Name of the Facility", "HIP ID", and "Counter No".');
+      }
+
+      bulkItems = parsed;
+      const zone = document.getElementById('bulkDropZone');
+      zone.classList.add('ready');
+      document.getElementById('bulkZoneTitle').textContent = file.name;
+      document.getElementById('bulkZoneSub').textContent = `${parsed.length} valid facilities loaded` + (skipped ? ` (${skipped} incomplete rows skipped)` : '');
+      document.getElementById('bulkCountSummary').textContent = `${parsed.length} Facilities Ready for PDF` + (skipped ? ` • ${skipped} skipped` : '');
+
+      renderBulkGrid();
+      document.getElementById('bulkResultsWrap').classList.remove('hidden');
+    } catch (err) {
+      errEl.textContent = err.message || 'Could not read file.';
+      errEl.classList.remove('hidden');
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function renderBulkGrid() {
+  const grid = document.getElementById('bulkCardsGrid');
+  grid.innerHTML = '';
+
+  bulkItems.forEach((item, idx) => {
+    const card = document.createElement('div');
+    card.className = 'bulk-item-card';
+
+    const canvas = document.createElement('canvas');
+    drawQrToCanvas(canvas, item.qrText, 240);
+
+    const title = document.createElement('p');
+    title.className = 'bulk-fac-title';
+    title.textContent = item.facilityName;
+
+    const meta = document.createElement('p');
+    meta.className = 'bulk-fac-meta';
+    meta.textContent = `Counter No: ${item.counterNo}  •  HIP ID: ${item.hipId}`;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-outline btn-sm';
+    btn.style.width = '100%';
+    btn.innerHTML = '<i class="fa-solid fa-file-pdf" style="color:var(--green);"></i> Download PDF';
+    btn.onclick = () => {
+      const fname = `QR_${safeFileSlug(item.facilityName)}_Counter_${safeFileSlug(item.counterNo)}.pdf`;
+      generatePdfForItems([item], 1, fname);
+    };
+
+    card.appendChild(canvas);
+    card.appendChild(title);
+    card.appendChild(meta);
+    card.appendChild(btn);
+    grid.appendChild(card);
+  });
+}
+
+async function downloadBulkPDF() {
+  if (!bulkItems.length) return;
+  const layout = Number(document.getElementById('bulkPdfLayout').value) || 1;
+  await generatePdfForItems(bulkItems, layout, `Scan_Share_Bulk_QR_${bulkItems.length}_Facilities.pdf`);
+}
+
+function clearBulkData() {
+  bulkItems = [];
+  document.getElementById('bulkFileInput').value = '';
+  document.getElementById('bulkDropZone').classList.remove('ready');
+  document.getElementById('bulkZoneTitle').textContent = 'Tap to Upload Excel (.xlsx / .xls / .csv)';
+  document.getElementById('bulkZoneSub').innerHTML = `Required columns: Name of the Facility, HIP ID, Counter No (blank Counter No defaults to <span id="bulkDefCounterSpan">${escHtml(activeSettings.defaultCounter)}</span>)`;
+  document.getElementById('bulkResultsWrap').classList.add('hidden');
+  document.getElementById('bulkCardsGrid').innerHTML = '';
+  document.getElementById('bulkErr').classList.add('hidden');
+}
+
+function escHtml(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+// =====================================================================
+// INIT
+// =====================================================================
+applySettingsToUI(true);
+updateAdminUI(false);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAdminModal(); });
+</script>
+</body>
+</html>
