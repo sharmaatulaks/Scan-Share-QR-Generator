@@ -938,7 +938,7 @@
               </div>
             </div>
 
-            <div class="payload-box">
+            <div id="singlePayloadBox" class="payload-box hidden">
               <div class="payload-head">
                 <span>Generated QR Link</span>
                 <button type="button" onclick="copySingleLink()" class="btn btn-outline btn-sm" style="min-height:28px; padding:3px 9px; font-size:11px;">
@@ -1343,6 +1343,8 @@ function updateAdminUI(openConfig) {
   document.getElementById('adminLogoutBtn').classList.toggle('hidden', !isAdminLoggedIn);
   document.getElementById('toggleAdminCfgBtn').classList.toggle('hidden', !isAdminLoggedIn);
   document.getElementById('defaultRefBox').classList.toggle('hidden', !isAdminLoggedIn);
+  document.getElementById('singlePayloadBox').classList.toggle('hidden', !isAdminLoggedIn);
+  document.getElementById('prevQrUrl').textContent = (isAdminLoggedIn && currentSingleItem) ? currentSingleItem.qrText : '';
   const sec = document.getElementById('adminConfigSection');
   if (!isAdminLoggedIn) {
     sec.classList.add('hidden');
@@ -1517,7 +1519,8 @@ function renderSinglePreview(item) {
 
     document.getElementById('prevFacName').textContent = item.facilityName;
     document.getElementById('prevMeta').textContent    = `Counter No: ${item.counterNo}`;
-    document.getElementById('prevQrUrl').textContent   = item.qrText;
+    document.getElementById('prevQrUrl').textContent   = isAdminLoggedIn ? item.qrText : '';
+    document.getElementById('singlePayloadBox').classList.toggle('hidden', !isAdminLoggedIn);
 
     document.getElementById('singlePreviewEmpty').classList.add('hidden');
     document.getElementById('singlePreviewReady').classList.remove('hidden');
