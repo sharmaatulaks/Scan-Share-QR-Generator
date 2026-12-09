@@ -225,13 +225,16 @@
     /* ─── MODE SWITCH TABS ─── */
     .mode-tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
       background: #ffffff;
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       padding: 8px;
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .mode-tabs.has-admin {
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
     }
     .mode-tab-btn {
       min-height: 44px;
@@ -484,7 +487,7 @@
       border-radius: 12px;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
     }
-    #singleQrCanvas {
+    #singleQrCanvas, #univQrCanvas {
       width: 210px;
       height: 210px;
       display: block;
@@ -822,7 +825,7 @@
     </section>
 
     <!-- Mode Switcher -->
-    <div class="mode-tabs" role="tablist">
+    <div id="modeTabsBar" class="mode-tabs" role="tablist">
       <button id="tabBtnSingle" type="button" class="mode-tab-btn active" onclick="switchMode('single')">
         <i class="fa-solid fa-qrcode"></i>
         <span>Single QR Code</span>
@@ -830,6 +833,10 @@
       <button id="tabBtnBulk" type="button" class="mode-tab-btn" onclick="switchMode('bulk')">
         <i class="fa-solid fa-file-excel"></i>
         <span>Bulk Excel to PDF</span>
+      </button>
+      <button id="tabBtnUniversal" type="button" class="mode-tab-btn hidden" onclick="switchMode('universal')">
+        <i class="fa-solid fa-globe"></i>
+        <span>Universal QR (Admin)</span>
       </button>
     </div>
 
@@ -1028,6 +1035,103 @@
       </div>
     </section>
 
+    <!-- ═══════════════════════════════════════ MODE 3: UNIVERSAL QR (ADMIN ONLY) -->
+    <section id="modeUniversal" class="hidden">
+      <div class="single-grid">
+
+        <!-- Left: Universal Input -->
+        <div class="panel-card card-pad">
+          <h3 class="section-title">
+            <i class="fa-solid fa-globe" style="color:var(--blue);"></i>
+            <span>Universal QR Generator (Admin Only)</span>
+          </h3>
+          <p class="section-sub">Paste any Google Sheet, Drive link, PDF URL, or custom text. Output excludes Scan &amp; Share, Facility Name, and Counter No.</p>
+
+          <form id="universalQrForm" onsubmit="handleUniversalGenerate(event)">
+            <div class="field-group">
+              <label class="field-label" for="inpUnivText">
+                <span>Paste any Link or Text to Generate QR <span class="req-star">*</span></span>
+              </label>
+              <textarea id="inpUnivText" class="text-input" style="min-height:96px; resize:vertical;" placeholder="Paste any Link or text to generate QR (e.g. Google Sheets link, Google Drive link, website URL)..." required></textarea>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="inpUnivLabel">
+                <span>Optional Heading Below QR <span class="field-hint">(Leave blank for pure QR)</span></span>
+              </label>
+              <input id="inpUnivLabel" class="text-input" type="text" placeholder="Optional label (e.g. ABDM Google Sheet Link)">
+            </div>
+
+            <div class="field-group" style="margin-bottom:6px;">
+              <label style="display:inline-flex; align-items:center; gap:8px; font-size:12.5px; font-weight:600; color:#334155; cursor:pointer;">
+                <input id="chkUnivBranding" type="checkbox" onchange="if(currentUnivItem) renderUniversalPreview()">
+                <span>Include ABDM Header &amp; Footer frame</span>
+              </label>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-navy btn-mobile-full" style="flex:1 1 180px;">
+                <i class="fa-solid fa-qrcode"></i> Generate Universal QR
+              </button>
+              <button type="button" onclick="clearUniversalForm()" class="btn btn-outline">
+                <i class="fa-solid fa-eraser"></i> Clear
+              </button>
+            </div>
+            <div id="univErr" class="err-banner hidden"></div>
+          </form>
+        </div>
+
+        <!-- Right: Universal Preview & PDF/JPEG Download -->
+        <div class="panel-card card-pad">
+          <h3 class="section-title">
+            <i class="fa-solid fa-file-pdf" style="color:var(--green);"></i>
+            <span>Universal QR Preview &amp; Download</span>
+          </h3>
+          <p class="section-sub">Clean QR output (PDF &amp; JPEG) for Google Sheets, Drive links, and training materials.</p>
+
+          <div id="univPreviewEmpty" class="qr-preview-empty">
+            <div style="font-size:38px; color:#94a3b8; margin-bottom:8px;">
+              <i class="fa-solid fa-qrcode"></i>
+            </div>
+            <p style="margin:0 0 4px; font-size:14px; font-weight:700; color:#334155;">No Universal QR Generated Yet</p>
+            <p style="margin:0; font-size:12px;">Paste any link or text on the left and tap <strong>Generate Universal QR</strong>.</p>
+          </div>
+
+          <div id="univPreviewReady" class="hidden">
+            <div class="qr-poster" style="border-color:#cbd5e1;">
+              <div id="univPosterTopBar" class="qr-poster-tricolor hidden"></div>
+              <div id="univPosterHead" class="qr-poster-head hidden">
+                <img src="./abdm-logo.jpg" alt="ABDM Logo" class="qr-poster-logo" onerror="this.style.display='none'">
+                <div>
+                  <p class="qr-poster-org">Ayushman Bharat Digital Mission</p>
+                  <p class="qr-poster-ut">U.T. of Dadra and Nagar Haveli and Daman and Diu</p>
+                </div>
+              </div>
+              <div class="qr-poster-body" style="padding:22px 16px;">
+                <div class="qr-canvas-wrap">
+                  <canvas id="univQrCanvas" width="420" height="420"></canvas>
+                </div>
+                <p id="univPrevLabel" class="qr-facility-name hidden" style="margin-top:14px;">—</p>
+              </div>
+              <div id="univPosterFoot" class="qr-poster-foot hidden">
+                U.T. of Dadra and Nagar Haveli and Daman and Diu
+              </div>
+            </div>
+
+            <div class="download-row">
+              <button type="button" onclick="downloadUniversalPDF()" class="btn btn-success">
+                <i class="fa-solid fa-file-pdf"></i> Download PDF
+              </button>
+              <button type="button" onclick="downloadUniversalJPEG()" class="btn btn-primary">
+                <i class="fa-solid fa-image"></i> Download JPEG
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
   </div>
 </main>
 
@@ -1127,6 +1231,7 @@ const SETTINGS_STORE_KEY      = 'abdm_qr_default_settings_v1';
 let isAdminLoggedIn = sessionStorage.getItem(ADMIN_SESSION_KEY) === '1';
 let activeSettings = loadSettings();
 let currentSingleItem = null; // { facilityName, hipId, counterNo, qrText }
+let currentUnivItem = null;   // { qrText, label, withBranding }
 let bulkItems = [];           // [{ facilityName, hipId, counterNo, qrText }]
 let cachedLogoDataUrl = null;
 
@@ -1345,9 +1450,15 @@ function updateAdminUI(openConfig) {
   document.getElementById('defaultRefBox').classList.toggle('hidden', !isAdminLoggedIn);
   document.getElementById('singlePayloadBox').classList.toggle('hidden', !isAdminLoggedIn);
   document.getElementById('prevQrUrl').textContent = (isAdminLoggedIn && currentSingleItem) ? currentSingleItem.qrText : '';
+  document.getElementById('tabBtnUniversal').classList.toggle('hidden', !isAdminLoggedIn);
+  document.getElementById('modeTabsBar').classList.toggle('has-admin', isAdminLoggedIn);
   const sec = document.getElementById('adminConfigSection');
   if (!isAdminLoggedIn) {
     sec.classList.add('hidden');
+    if (!document.getElementById('modeUniversal').classList.contains('hidden')) {
+      switchMode('single');
+    }
+    clearUniversalForm();
   } else if (openConfig) {
     sec.classList.remove('hidden');
     syncAdminInputs();
@@ -1479,11 +1590,16 @@ function drawQrToCanvas(canvas, text, pxSize = 420) {
 // MODE SWITCH & SINGLE QR LOGIC
 // =====================================================================
 function switchMode(mode) {
+  if (mode === 'universal' && !isAdminLoggedIn) return;
   const isSingle = mode === 'single';
+  const isBulk = mode === 'bulk';
+  const isUniv = mode === 'universal';
   document.getElementById('modeSingle').classList.toggle('hidden', !isSingle);
-  document.getElementById('modeBulk').classList.toggle('hidden', isSingle);
+  document.getElementById('modeBulk').classList.toggle('hidden', !isBulk);
+  document.getElementById('modeUniversal').classList.toggle('hidden', !isUniv);
   document.getElementById('tabBtnSingle').classList.toggle('active', isSingle);
-  document.getElementById('tabBtnBulk').classList.toggle('active', !isSingle);
+  document.getElementById('tabBtnBulk').classList.toggle('active', isBulk);
+  document.getElementById('tabBtnUniversal').classList.toggle('active', isUniv);
 }
 
 function handleSingleGenerate(e) {
@@ -1821,6 +1937,205 @@ async function downloadSinglePDF() {
   if (!currentSingleItem) return;
   const fname = `QR_${safeFileSlug(currentSingleItem.facilityName)}_Counter_${safeFileSlug(currentSingleItem.counterNo)}.pdf`;
   await generatePdfForItems([currentSingleItem], 1, fname);
+}
+
+// =====================================================================
+// UNIVERSAL QR GENERATOR (ADMIN ONLY — NO SCAN & SHARE / HOSPITAL / COUNTER)
+// =====================================================================
+function handleUniversalGenerate(e) {
+  e.preventDefault();
+  if (!isAdminLoggedIn) return;
+  const errEl = document.getElementById('univErr');
+  errEl.classList.add('hidden');
+
+  const qrText = document.getElementById('inpUnivText').value.trim();
+  const label = document.getElementById('inpUnivLabel').value.trim();
+  if (!qrText) {
+    errEl.textContent = 'Please paste any Link or text to generate QR.';
+    errEl.classList.remove('hidden');
+    return;
+  }
+
+  currentUnivItem = { qrText, label };
+  renderUniversalPreview();
+  if (window.innerWidth < 900) {
+    document.getElementById('univPreviewReady').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+
+function renderUniversalPreview() {
+  if (!currentUnivItem) return;
+  const errEl = document.getElementById('univErr');
+  const withBranding = document.getElementById('chkUnivBranding').checked;
+  try {
+    const canvas = document.getElementById('univQrCanvas');
+    drawQrToCanvas(canvas, currentUnivItem.qrText, 520);
+
+    document.getElementById('univPosterTopBar').classList.toggle('hidden', !withBranding);
+    document.getElementById('univPosterHead').classList.toggle('hidden', !withBranding);
+    document.getElementById('univPosterFoot').classList.toggle('hidden', !withBranding);
+
+    const lblEl = document.getElementById('univPrevLabel');
+    lblEl.textContent = currentUnivItem.label || '';
+    lblEl.classList.toggle('hidden', !currentUnivItem.label);
+
+    document.getElementById('univPreviewEmpty').classList.add('hidden');
+    document.getElementById('univPreviewReady').classList.remove('hidden');
+  } catch (err) {
+    errEl.textContent = err.message || 'Unable to generate Universal QR code.';
+    errEl.classList.remove('hidden');
+  }
+}
+
+function clearUniversalForm() {
+  document.getElementById('inpUnivText').value = '';
+  document.getElementById('inpUnivLabel').value = '';
+  document.getElementById('univErr').classList.add('hidden');
+  document.getElementById('univPreviewReady').classList.add('hidden');
+  document.getElementById('univPreviewEmpty').classList.remove('hidden');
+  currentUnivItem = null;
+}
+
+async function downloadUniversalPDF() {
+  if (!isAdminLoggedIn || !currentUnivItem) return;
+  if (!window.jspdf || !window.jspdf.jsPDF) {
+    alert('PDF library failed to load. Please check internet connection and refresh.');
+    return;
+  }
+  const withBranding = document.getElementById('chkUnivBranding').checked;
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const off = document.createElement('canvas');
+  const qrDataUrl = drawQrToCanvas(off, currentUnivItem.qrText, 640);
+
+  const pageW = 210, pageH = 297;
+  const marginX = 20, marginY = 20;
+  const x = marginX, y = marginY, w = pageW - marginX * 2, h = pageH - marginY * 2;
+
+  if (withBranding) {
+    const logoDataUrl = await getLogoDataUrl();
+    doc.setFillColor(255, 255, 255);
+    doc.setDrawColor(15, 60, 110);
+    doc.setLineWidth(0.85);
+    doc.roundedRect(x, y, w, h, 3, 3, 'FD');
+
+    const barH = 2.8;
+    doc.setFillColor(249, 115, 22); doc.rect(x, y, w / 3, barH, 'F');
+    doc.setFillColor(2, 132, 199); doc.rect(x + w / 3, y, w / 3, barH, 'F');
+    doc.setFillColor(5, 150, 105); doc.rect(x + (2 * w) / 3, y, w / 3, barH, 'F');
+
+    const headH = 26;
+    doc.setFillColor(248, 250, 252);
+    doc.rect(x + 0.5, y + barH, w - 1, headH, 'F');
+    if (logoDataUrl) {
+      try { doc.addImage(logoDataUrl, 'JPEG', x + 10, y + barH + 4.5, 17, 17); } catch (e) {}
+    }
+    const cx = x + w / 2 + (logoDataUrl ? 6 : 0);
+    doc.setTextColor(15, 60, 110);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(16);
+    doc.text('Ayushman Bharat Digital Mission', cx, y + barH + 15, { align: 'center' });
+
+    const qrSize = 122;
+    const qrX = x + (w - qrSize) / 2;
+    const qrY = y + barH + headH + 26;
+    doc.setDrawColor(226, 232, 240);
+    doc.setLineWidth(0.4);
+    doc.roundedRect(qrX - 2, qrY - 2, qrSize + 4, qrSize + 4, 2, 2, 'S');
+    doc.addImage(qrDataUrl, 'PNG', qrX, qrY, qrSize, qrSize);
+
+    if (currentUnivItem.label) {
+      doc.setTextColor(15, 60, 110);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(16);
+      const lines = doc.splitTextToSize(currentUnivItem.label, w - 20).slice(0, 3);
+      let ty = qrY + qrSize + 15;
+      for (const line of lines) { doc.text(line, x + w / 2, ty, { align: 'center' }); ty += 7.5; }
+    }
+
+    const footH = 13;
+    doc.setFillColor(15, 60, 110);
+    doc.rect(x, y + h - footH, w, footH, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.text('U.T. of Dadra and Nagar Haveli and Daman and Diu', x + w / 2, y + h - 4.6, { align: 'center' });
+  } else {
+    const qrSize = 136;
+    const qrX = (pageW - qrSize) / 2;
+    const qrY = currentUnivItem.label ? 66 : (pageH - qrSize) / 2;
+    doc.addImage(qrDataUrl, 'PNG', qrX, qrY, qrSize, qrSize);
+    if (currentUnivItem.label) {
+      doc.setTextColor(15, 23, 42);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(17);
+      const lines = doc.splitTextToSize(currentUnivItem.label, pageW - 36).slice(0, 3);
+      let ty = qrY + qrSize + 16;
+      for (const line of lines) { doc.text(line, pageW / 2, ty, { align: 'center' }); ty += 8; }
+    }
+  }
+
+  const slug = currentUnivItem.label ? safeFileSlug(currentUnivItem.label) : 'Link';
+  doc.save(`Universal_QR_${slug}.pdf`);
+}
+
+function downloadUniversalJPEG() {
+  if (!isAdminLoggedIn || !currentUnivItem) return;
+  const srcCanvas = document.getElementById('univQrCanvas');
+  const withBranding = document.getElementById('chkUnivBranding').checked;
+  const label = currentUnivItem.label;
+
+  const out = document.createElement('canvas');
+  const w = 720;
+  const ctx = out.getContext('2d');
+  ctx.font = 'bold 26px Inter, sans-serif';
+  const lines = label ? wrapCanvasText(ctx, label, w - 88) : [];
+  const labelH = lines.length ? (lines.length * 34 + 26) : 0;
+  const headH = withBranding ? 86 : 24;
+  const footH = withBranding ? 54 : 24;
+  const qrBox = 520;
+  out.width = w;
+  out.height = headH + qrBox + labelH + footH + 36;
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, out.width, out.height);
+
+  if (withBranding) {
+    ctx.fillStyle = '#0f3c6e';
+    ctx.fillRect(0, 0, w, 68);
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 24px Inter, sans-serif';
+    ctx.fillText('Ayushman Bharat Digital Mission', w / 2, 43);
+  }
+
+  ctx.drawImage(srcCanvas, (w - qrBox) / 2, headH + 10, qrBox, qrBox);
+
+  if (lines.length) {
+    ctx.fillStyle = '#0f172a';
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 26px Inter, sans-serif';
+    let y = headH + qrBox + 46;
+    for (const line of lines) {
+      ctx.fillText(line, w / 2, y);
+      y += 34;
+    }
+  }
+
+  if (withBranding) {
+    ctx.fillStyle = '#0f3c6e';
+    ctx.fillRect(0, out.height - 44, w, 44);
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 16px Inter, sans-serif';
+    ctx.fillText('U.T. of Dadra and Nagar Haveli and Daman and Diu', w / 2, out.height - 16);
+  }
+
+  const slug = label ? safeFileSlug(label) : 'Link';
+  const a = document.createElement('a');
+  a.href = out.toDataURL('image/jpeg', 0.95);
+  a.download = `Universal_QR_${slug}.jpg`;
+  a.click();
 }
 
 // =====================================================================
