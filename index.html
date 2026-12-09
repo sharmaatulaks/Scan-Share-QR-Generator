@@ -541,6 +541,88 @@
     }
     .download-row .btn { flex: 1 1 140px; }
 
+    /* ─── OUTPUT DESIGN PICKER & TEMPLATE PREVIEW ─── */
+    .design-picker {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 13px;
+    }
+    .design-picker-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--navy);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      margin: 0 0 8px 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .design-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .design-chk-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.14s ease;
+    }
+    .design-chk-pill:has(input:checked) {
+      border-color: var(--blue);
+      background: #eff6ff;
+      color: var(--navy);
+    }
+    .design-chk-pill input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+    .preview-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+      justify-content: center;
+    }
+    .preview-tab-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .preview-tab-btn.active {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+    .template-preview-img {
+      width: 100%;
+      max-width: 420px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      display: block;
+      margin: 0 auto;
+      box-shadow: 0 6px 20px rgba(15, 60, 110, 0.12);
+    }
+
     /* ─── BULK UPLOAD & LIST ─── */
     .upload-zone {
       border: 2px dashed #cbd5e1;
@@ -891,6 +973,27 @@
               <input id="inpCounterNo" class="text-input" type="text" value="1" placeholder="1" inputmode="numeric" required>
             </div>
 
+            <div class="design-picker">
+              <div class="design-picker-title">
+                <i class="fa-solid fa-layer-group" style="color:var(--blue);"></i>
+                <span>Output Format(s)</span>
+              </div>
+              <div class="design-checks">
+                <label class="design-chk-pill">
+                  <input id="chkOutDefault" type="checkbox" checked onchange="onSingleDesignCheckChange()">
+                  <span>Default Card (A4)</span>
+                </label>
+                <label class="design-chk-pill">
+                  <input id="chkOutStandee" type="checkbox" onchange="onSingleDesignCheckChange()">
+                  <span>Standee (Hindi)</span>
+                </label>
+                <label class="design-chk-pill">
+                  <input id="chkOutJourney" type="checkbox" onchange="onSingleDesignCheckChange()">
+                  <span>Journey Poster (Landscape)</span>
+                </label>
+              </div>
+            </div>
+
             <div class="form-actions">
               <button type="submit" class="btn btn-navy btn-mobile-full" style="flex:1 1 180px;">
                 <i class="fa-solid fa-qrcode"></i> Generate QR Code
@@ -920,29 +1023,41 @@
           </div>
 
           <div id="singlePreviewReady" class="hidden">
-            <div class="qr-poster">
-              <div class="qr-poster-tricolor"></div>
-              <div class="qr-poster-head">
-                <img src="./abdm-logo.jpg" alt="ABDM Logo" class="qr-poster-logo" onerror="this.style.display='none'">
-                <div>
-                  <p class="qr-poster-org">Ayushman Bharat Digital Mission</p>
-                  <p class="qr-poster-ut">Scan &amp; Share — Instant OPD Token</p>
+            <div id="singlePreviewTabs" class="preview-tabs hidden"></div>
+
+            <div id="singleDefaultWrap">
+              <div class="qr-poster">
+                <div class="qr-poster-tricolor"></div>
+                <div class="qr-poster-head">
+                  <img src="./abdm-logo.jpg" alt="ABDM Logo" class="qr-poster-logo" onerror="this.style.display='none'">
+                  <div>
+                    <p class="qr-poster-org">Ayushman Bharat Digital Mission</p>
+                    <p class="qr-poster-ut">Scan &amp; Share — Instant OPD Token</p>
+                  </div>
+                </div>
+                <div class="qr-poster-body">
+                  <div class="qr-scan-pill">
+                    <i class="fa-solid fa-camera"></i> Scan with ABHA / PHR App
+                  </div>
+                  <br>
+                  <div class="qr-canvas-wrap">
+                    <canvas id="singleQrCanvas" width="420" height="420"></canvas>
+                  </div>
+                  <p id="prevFacName" class="qr-facility-name">—</p>
+                  <p id="prevMeta" class="qr-meta-line">—</p>
+                </div>
+                <div class="qr-poster-foot">
+                  U.T. of Dadra and Nagar Haveli and Daman and Diu
                 </div>
               </div>
-              <div class="qr-poster-body">
-                <div class="qr-scan-pill">
-                  <i class="fa-solid fa-camera"></i> Scan with ABHA / PHR App
-                </div>
-                <br>
-                <div class="qr-canvas-wrap">
-                  <canvas id="singleQrCanvas" width="420" height="420"></canvas>
-                </div>
-                <p id="prevFacName" class="qr-facility-name">—</p>
-                <p id="prevMeta" class="qr-meta-line">—</p>
-              </div>
-              <div class="qr-poster-foot">
-                U.T. of Dadra and Nagar Haveli and Daman and Diu
-              </div>
+            </div>
+
+            <div id="singleStandeeWrap" class="hidden">
+              <img id="singleStandeeImg" class="template-preview-img" alt="Standee QR Preview" style="max-width:300px;">
+            </div>
+
+            <div id="singleJourneyWrap" class="hidden">
+              <img id="singleJourneyImg" class="template-preview-img" alt="Journey Poster QR Preview" style="max-width:440px;">
             </div>
 
             <div id="singlePayloadBox" class="payload-box hidden">
@@ -956,11 +1071,11 @@
             </div>
 
             <div class="download-row">
-              <button type="button" onclick="downloadSinglePDF()" class="btn btn-success">
+              <button id="singleDownloadPdfBtn" type="button" onclick="downloadSinglePDF()" class="btn btn-success">
                 <i class="fa-solid fa-file-pdf"></i> Download PDF
               </button>
-              <button type="button" onclick="downloadSinglePNG()" class="btn btn-outline">
-                <i class="fa-solid fa-image"></i> Download QR PNG
+              <button id="singleDownloadImgBtn" type="button" onclick="downloadSinglePNG()" class="btn btn-outline">
+                <i class="fa-solid fa-image"></i> Download Image
               </button>
             </div>
           </div>
@@ -1007,6 +1122,27 @@
         <div id="bulkErr" class="err-banner hidden"></div>
 
         <div id="bulkResultsWrap" class="hidden">
+          <div class="design-picker" style="margin-top:14px; margin-bottom:0;">
+            <div class="design-picker-title">
+              <i class="fa-solid fa-layer-group" style="color:var(--blue);"></i>
+              <span>Bulk Output Format(s)</span>
+            </div>
+            <div class="design-checks">
+              <label class="design-chk-pill">
+                <input id="chkBulkDefault" type="checkbox" checked onchange="ensureAtLeastOneDesign('chkBulk')">
+                <span>Default Card (A4)</span>
+              </label>
+              <label class="design-chk-pill">
+                <input id="chkBulkStandee" type="checkbox" onchange="ensureAtLeastOneDesign('chkBulk')">
+                <span>Standee (Hindi)</span>
+              </label>
+              <label class="design-chk-pill">
+                <input id="chkBulkJourney" type="checkbox" onchange="ensureAtLeastOneDesign('chkBulk')">
+                <span>Journey Poster (Landscape)</span>
+              </label>
+            </div>
+          </div>
+
           <div class="bulk-toolbar">
             <div style="font-size:13px; font-weight:700; color:var(--navy);">
               <i class="fa-solid fa-circle-check" style="color:var(--green);"></i>
@@ -1016,12 +1152,12 @@
             <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; width:100%; max-width:680px; justify-content:flex-end;">
               <select id="bulkPdfLayout" class="select-input" aria-label="PDF Layout" style="flex:1 1 190px;">
                 <option value="1" selected>1 Facility QR per Page (Distribution)</option>
-                <option value="4">4 QR Cards per Page (2×2 Grid)</option>
+                <option value="4">4 Default Cards per Page (2×2 Grid)</option>
               </select>
-              <button type="button" onclick="downloadBulkPDF()" class="btn btn-success" style="flex:1 1 165px;">
+              <button id="bulkAllPdfBtn" type="button" onclick="downloadBulkPDF()" class="btn btn-success" style="flex:1 1 165px;">
                 <i class="fa-solid fa-file-pdf"></i> All-in-One PDF
               </button>
-              <button id="bulkZipBtn" type="button" onclick="downloadBulkSeparatePdfsZip()" class="btn btn-navy" style="flex:1 1 185px;" title="Download separate 1-page PDF per facility inside a ZIP for easy sharing">
+              <button id="bulkZipBtn" type="button" onclick="downloadBulkSeparatePdfsZip()" class="btn btn-navy" style="flex:1 1 185px;" title="Download separate PDF per facility inside a ZIP for easy sharing">
                 <i class="fa-solid fa-file-zipper"></i> Separate PDFs (ZIP)
               </button>
               <button type="button" onclick="clearBulkData()" class="btn btn-danger-soft btn-sm">
@@ -1234,6 +1370,182 @@ let currentSingleItem = null; // { facilityName, hipId, counterNo, qrText }
 let currentUnivItem = null;   // { qrText, label, withBranding }
 let bulkItems = [];           // [{ facilityName, hipId, counterNo, qrText }]
 let cachedLogoDataUrl = null;
+let activeSinglePreviewDesign = 'default';
+const singleRenderedDataUrls = {}; // { standee: dataUrl, journey: dataUrl }
+const templateImgCache = {};
+
+const DEFAULT_TEMPLATES = {
+  standee: {
+    label: 'Standee (Hindi)',
+    type: 'image',
+    file: './templates/standee.jpg',
+    pageMode: 'standee',
+    qrBox: { xPct: 65.5, yPct: 16.3, sizePct: 24.5, patchPadPct: 0.6 },
+    nameSlots: [
+      { cxPct: 69.5, cyPct: 5.5, maxWidthPct: 50, maxFontPct: 2.15, minFontPct: 1.05, color: '#0f3c6e', angleDeg: 0, maxLines: 2 }
+    ]
+  },
+  journey: {
+    label: 'Journey Poster (Landscape)',
+    type: 'image',
+    file: './templates/journey.jpg',
+    pageMode: 'a4-landscape',
+    qrBox: { xPct: 44.9, yPct: 24.0, sizePct: 12.9, patchPadPct: 0.8 },
+    nameSlots: [
+      { cxPct: 50.0, cyPct: 7.4, maxWidthPct: 54, maxFontPct: 2.7, minFontPct: 1.3, color: '#0f3c6e', angleDeg: 0, maxLines: 1 },
+      { cxPct: 22.7, cyPct: 21.4, maxWidthPct: 11.0, maxFontPct: 1.45, minFontPct: 0.7, color: '#0f3c6e', angleDeg: -11.5, maxLines: 2 },
+      { cxPct: 24.2, cyPct: 46.7, maxWidthPct: 12.2, maxFontPct: 1.25, minFontPct: 0.65, color: '#0f3c6e', angleDeg: -4.6, maxLines: 2 }
+    ]
+  }
+};
+let templatesConfig = JSON.parse(JSON.stringify(DEFAULT_TEMPLATES));
+
+async function loadTemplatesConfig() {
+  if (!window.location.protocol.startsWith('http')) return;
+  try {
+    const res = await fetch('./templates/templates.json', { cache: 'no-store' });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && (data.standee || data.journey)) {
+        templatesConfig = {
+          standee: data.standee || DEFAULT_TEMPLATES.standee,
+          journey: data.journey || DEFAULT_TEMPLATES.journey
+        };
+      }
+    }
+  } catch (_) {}
+}
+
+function loadTemplateImage(key) {
+  const tpl = templatesConfig[key];
+  if (!tpl) return Promise.reject(new Error(`Unknown template: ${key}`));
+  if (templateImgCache[tpl.file]) return Promise.resolve(templateImgCache[tpl.file]);
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      templateImgCache[tpl.file] = img;
+      resolve(img);
+    };
+    img.onerror = () => reject(new Error(`Unable to load template image: ${tpl.file}. Run via Start_Toolkit.bat or GitHub Pages.`));
+    img.src = tpl.file;
+  });
+}
+
+function getSelectedDesigns(prefix) {
+  const out = [];
+  const d = document.getElementById(`${prefix}Default`);
+  const s = document.getElementById(`${prefix}Standee`);
+  const j = document.getElementById(`${prefix}Journey`);
+  if (d && d.checked) out.push('default');
+  if (s && s.checked) out.push('standee');
+  if (j && j.checked) out.push('journey');
+  return out.length ? out : ['default'];
+}
+
+function ensureAtLeastOneDesign(prefix) {
+  const d = document.getElementById(`${prefix}Default`);
+  const s = document.getElementById(`${prefix}Standee`);
+  const j = document.getElementById(`${prefix}Journey`);
+  if (!(d?.checked || s?.checked || j?.checked)) {
+    if (d) d.checked = true;
+  }
+}
+
+function onSingleDesignCheckChange() {
+  ensureAtLeastOneDesign('chkOut');
+  if (currentSingleItem) renderSinglePreview(currentSingleItem);
+}
+
+function drawFittedTextOnCanvas(ctx, text, cx, cy, maxW, maxFs, minFs, color, angleDeg, maxLines) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  if (angleDeg) ctx.rotate((angleDeg * Math.PI) / 180);
+  ctx.fillStyle = color || '#0f3c6e';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  let fs = maxFs;
+  let lines = [text];
+  while (fs >= minFs) {
+    ctx.font = `800 ${fs}px Inter, Arial, sans-serif`;
+    if (ctx.measureText(text).width <= maxW) {
+      lines = [text];
+      break;
+    }
+    if (maxLines > 1) {
+      const words = String(text).split(/\s+/);
+      lines = [];
+      let cur = '';
+      for (const w of words) {
+        const test = cur ? `${cur} ${w}` : w;
+        if (ctx.measureText(test).width > maxW && cur) {
+          lines.push(cur);
+          cur = w;
+        } else {
+          cur = test;
+        }
+      }
+      if (cur) lines.push(cur);
+      if (lines.length <= maxLines && lines.every(l => ctx.measureText(l).width <= maxW)) break;
+    }
+    fs -= 0.8;
+  }
+  const finalLines = lines.slice(0, maxLines);
+  const lh = fs * 1.16;
+  const startY = -((finalLines.length - 1) * lh) / 2;
+  finalLines.forEach((l, i) => ctx.fillText(l, 0, startY + i * lh, maxW * 1.02));
+  ctx.restore();
+}
+
+async function renderCompositeTemplateDataUrl(key, item) {
+  const tpl = templatesConfig[key];
+  const img = await loadTemplateImage(key);
+  const natW = img.naturalWidth || 1024;
+  const natH = img.naturalHeight || 1024;
+  // Render at >= 2048px on longest/target side so QR & tilted Facility Names stay crisp
+  const scale = Math.max(1, Math.min(2.5, (key === 'standee' ? 1152 : 2048) / natW));
+  const W = Math.round(natW * scale);
+  const H = Math.round(natH * scale);
+
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(img, 0, 0, W, H);
+
+  // 1. White patch covering placeholder QR + paste generated QR inside
+  const qb = tpl.qrBox;
+  const qrX = (qb.xPct / 100) * W;
+  const qrY = (qb.yPct / 100) * H;
+  const qrSize = (qb.sizePct / 100) * W;
+  const pad = ((qb.patchPadPct || 0.6) / 100) * W;
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(qrX - pad, qrY - pad, qrSize + pad * 2, qrSize + pad * 2);
+
+  const qrOff = document.createElement('canvas');
+  drawQrToCanvas(qrOff, item.qrText, Math.max(400, Math.round(qrSize * 1.3)));
+  ctx.drawImage(qrOff, qrX, qrY, qrSize, qrSize);
+
+  // 2. Facility Name ONLY (never Counter No.) on designated template slots
+  for (const slot of (tpl.nameSlots || [])) {
+    drawFittedTextOnCanvas(
+      ctx,
+      item.facilityName,
+      (slot.cxPct / 100) * W,
+      (slot.cyPct / 100) * H,
+      (slot.maxWidthPct / 100) * W,
+      (slot.maxFontPct / 100) * W,
+      (slot.minFontPct / 100) * W,
+      slot.color || '#0f3c6e',
+      slot.angleDeg || 0,
+      slot.maxLines || 2
+    );
+  }
+
+  return { dataUrl: canvas.toDataURL('image/jpeg', 0.94), width: W, height: H };
+}
 
 function loadSettings() {
   try {
@@ -1627,22 +1939,76 @@ function handleSingleGenerate(e) {
   }
 }
 
-function renderSinglePreview(item) {
+async function renderSinglePreview(item) {
   const errEl = document.getElementById('singleErr');
-  try {
-    const canvas = document.getElementById('singleQrCanvas');
-    drawQrToCanvas(canvas, item.qrText, 480);
+  errEl.classList.add('hidden');
+  const designs = getSelectedDesigns('chkOut');
 
-    document.getElementById('prevFacName').textContent = item.facilityName;
-    document.getElementById('prevMeta').textContent    = `Counter No: ${item.counterNo}`;
-    document.getElementById('prevQrUrl').textContent   = isAdminLoggedIn ? item.qrText : '';
+  try {
+    if (designs.includes('default')) {
+      const canvas = document.getElementById('singleQrCanvas');
+      drawQrToCanvas(canvas, item.qrText, 480);
+      document.getElementById('prevFacName').textContent = item.facilityName;
+      document.getElementById('prevMeta').textContent    = `Counter No: ${item.counterNo}`;
+    }
+
+    if (designs.includes('standee')) {
+      const res = await renderCompositeTemplateDataUrl('standee', item);
+      singleRenderedDataUrls.standee = res.dataUrl;
+      document.getElementById('singleStandeeImg').src = res.dataUrl;
+    }
+
+    if (designs.includes('journey')) {
+      const res = await renderCompositeTemplateDataUrl('journey', item);
+      singleRenderedDataUrls.journey = res.dataUrl;
+      document.getElementById('singleJourneyImg').src = res.dataUrl;
+    }
+
+    document.getElementById('prevQrUrl').textContent = isAdminLoggedIn ? item.qrText : '';
     document.getElementById('singlePayloadBox').classList.toggle('hidden', !isAdminLoggedIn);
+
+    const tabsEl = document.getElementById('singlePreviewTabs');
+    const labelsMap = { default: 'Default Card', standee: 'Standee (Hindi)', journey: 'Journey Poster' };
+    tabsEl.innerHTML = '';
+    if (designs.length > 1) {
+      designs.forEach(d => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'preview-tab-btn';
+        b.dataset.design = d;
+        b.textContent = labelsMap[d];
+        b.onclick = () => switchSinglePreviewTab(d);
+        tabsEl.appendChild(b);
+      });
+      tabsEl.classList.remove('hidden');
+    } else {
+      tabsEl.classList.add('hidden');
+    }
+
+    const nextActive = designs.includes(activeSinglePreviewDesign) ? activeSinglePreviewDesign : designs[0];
+    switchSinglePreviewTab(nextActive);
 
     document.getElementById('singlePreviewEmpty').classList.add('hidden');
     document.getElementById('singlePreviewReady').classList.remove('hidden');
   } catch (err) {
     errEl.textContent = err.message || 'Unable to generate QR code.';
     errEl.classList.remove('hidden');
+  }
+}
+
+function switchSinglePreviewTab(designKey) {
+  activeSinglePreviewDesign = designKey;
+  document.getElementById('singleDefaultWrap').classList.toggle('hidden', designKey !== 'default');
+  document.getElementById('singleStandeeWrap').classList.toggle('hidden', designKey !== 'standee');
+  document.getElementById('singleJourneyWrap').classList.toggle('hidden', designKey !== 'journey');
+  document.querySelectorAll('#singlePreviewTabs .preview-tab-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.design === designKey);
+  });
+  const imgBtn = document.getElementById('singleDownloadImgBtn');
+  if (imgBtn) {
+    imgBtn.innerHTML = designKey === 'default'
+      ? '<i class="fa-solid fa-image"></i> Download QR PNG'
+      : `<i class="fa-solid fa-image"></i> Download ${designKey === 'standee' ? 'Standee' : 'Poster'} JPEG`;
   }
 }
 
@@ -1682,6 +2048,20 @@ function safeFileSlug(str) {
 
 function downloadSinglePNG() {
   if (!currentSingleItem) return;
+  if (activeSinglePreviewDesign === 'standee' && singleRenderedDataUrls.standee) {
+    const a = document.createElement('a');
+    a.href = singleRenderedDataUrls.standee;
+    a.download = `Standee_${safeFileSlug(currentSingleItem.facilityName)}.jpg`;
+    a.click();
+    return;
+  }
+  if (activeSinglePreviewDesign === 'journey' && singleRenderedDataUrls.journey) {
+    const a = document.createElement('a');
+    a.href = singleRenderedDataUrls.journey;
+    a.download = `Journey_Poster_${safeFileSlug(currentSingleItem.facilityName)}.jpg`;
+    a.click();
+    return;
+  }
   const srcCanvas = document.getElementById('singleQrCanvas');
   // Create a clean labeled PNG card (QR + Facility Name below QR)
   const out = document.createElement('canvas');
@@ -1852,43 +2232,90 @@ function renderPosterCardInPdf(doc, item, x, y, w, h, logoDataUrl, compact) {
   doc.text('U.T. of Dadra and Nagar Haveli and Daman and Diu', x + w / 2, y + h - (compact ? 2.6 : 4.6), { align: 'center' });
 }
 
-function buildJsPdfDoc(items, layoutPerPage, logoDataUrl) {
-  const { jsPDF } = window.jspdf;
-  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-  const pageW = 210, pageH = 297;
-
-  if (layoutPerPage === 4) {
-    const margin = 10, gap = 8;
-    const cardW = (pageW - margin * 2 - gap) / 2;   // 91mm
-    const cardH = (pageH - margin * 2 - gap) / 2;   // 134.5mm
-    items.forEach((item, idx) => {
-      if (idx > 0 && idx % 4 === 0) doc.addPage();
-      const slot = idx % 4;
-      const col = slot % 2;
-      const row = Math.floor(slot / 2);
-      const x = margin + col * (cardW + gap);
-      const y = margin + row * (cardH + gap);
-      renderPosterCardInPdf(doc, item, x, y, cardW, cardH, logoDataUrl, true);
-    });
-  } else {
-    const marginX = 20, marginY = 20;
-    const cardW = pageW - marginX * 2;  // 170mm
-    const cardH = pageH - marginY * 2;  // 257mm
-    items.forEach((item, idx) => {
-      if (idx > 0) doc.addPage();
-      renderPosterCardInPdf(doc, item, marginX, marginY, cardW, cardH, logoDataUrl, false);
-    });
+function getPageSpecForDesign(designKey) {
+  if (designKey === 'standee') {
+    const tpl = templatesConfig.standee;
+    const img = templateImgCache[tpl.file];
+    const ratio = (img && img.naturalWidth && img.naturalHeight) ? (img.naturalHeight / img.naturalWidth) : (1024 / 576);
+    return { orientation: 'portrait', format: [210, Math.round(210 * ratio * 100) / 100] };
   }
+  if (designKey === 'journey') {
+    return { orientation: 'landscape', format: 'a4' }; // 297 x 210 mm
+  }
+  return { orientation: 'portrait', format: 'a4' }; // 210 x 297 mm
+}
+
+async function buildJsPdfDocWithDesigns(items, designs, defaultLayoutPerPage, logoDataUrl) {
+  const { jsPDF } = window.jspdf;
+  const selected = (designs && designs.length) ? designs : ['default'];
+  let doc = null;
+
+  function ensureDocOrAddPage(spec) {
+    if (!doc) {
+      doc = new jsPDF({ orientation: spec.orientation, unit: 'mm', format: spec.format });
+    } else {
+      doc.addPage(spec.format, spec.orientation);
+    }
+  }
+
+  // Render Default Card pages (supports 1-per-page or 4-per-page grid)
+  if (selected.includes('default')) {
+    const spec = getPageSpecForDesign('default');
+    if (defaultLayoutPerPage === 4) {
+      const pageW = 210, pageH = 297, margin = 10, gap = 8;
+      const cardW = (pageW - margin * 2 - gap) / 2;
+      const cardH = (pageH - margin * 2 - gap) / 2;
+      items.forEach((item, idx) => {
+        if (idx % 4 === 0) ensureDocOrAddPage(spec);
+        const slot = idx % 4;
+        const col = slot % 2;
+        const row = Math.floor(slot / 2);
+        renderPosterCardInPdf(doc, item, margin + col * (cardW + gap), margin + row * (cardH + gap), cardW, cardH, logoDataUrl, true);
+      });
+    } else {
+      const marginX = 20, marginY = 20, cardW = 170, cardH = 257;
+      items.forEach(item => {
+        ensureDocOrAddPage(spec);
+        renderPosterCardInPdf(doc, item, marginX, marginY, cardW, cardH, logoDataUrl, false);
+      });
+    }
+  }
+
+  // Render Standee pages (full original portrait size)
+  if (selected.includes('standee')) {
+    await loadTemplateImage('standee');
+    const spec = getPageSpecForDesign('standee');
+    for (const item of items) {
+      const comp = await renderCompositeTemplateDataUrl('standee', item);
+      ensureDocOrAddPage(spec);
+      doc.addImage(comp.dataUrl, 'JPEG', 0, 0, spec.format[0], spec.format[1]);
+    }
+  }
+
+  // Render Journey Poster pages (A4 Landscape, 1:1 square centered cleanly)
+  if (selected.includes('journey')) {
+    await loadTemplateImage('journey');
+    const spec = getPageSpecForDesign('journey');
+    const pageW = 297, pageH = 210, imgSide = 198;
+    const x = (pageW - imgSide) / 2;
+    const y = (pageH - imgSide) / 2;
+    for (const item of items) {
+      const comp = await renderCompositeTemplateDataUrl('journey', item);
+      ensureDocOrAddPage(spec);
+      doc.addImage(comp.dataUrl, 'JPEG', x, y, imgSide, imgSide);
+    }
+  }
+
   return doc;
 }
 
-async function generatePdfForItems(items, layoutPerPage, fileName) {
+async function generatePdfForItems(items, layoutPerPage, fileName, designs) {
   if (!window.jspdf || !window.jspdf.jsPDF) {
     alert('PDF library failed to load. Please check internet connection and refresh.');
     return;
   }
   const logoDataUrl = await getLogoDataUrl();
-  const doc = buildJsPdfDoc(items, layoutPerPage, logoDataUrl);
+  const doc = await buildJsPdfDocWithDesigns(items, designs || ['default'], layoutPerPage, logoDataUrl);
   doc.save(fileName);
 }
 
@@ -1898,6 +2325,7 @@ async function downloadBulkSeparatePdfsZip() {
     alert('PDF or ZIP library failed to load. Please check internet connection and refresh.');
     return;
   }
+  const designs = getSelectedDesigns('chkBulk');
   const btn = document.getElementById('bulkZipBtn');
   const prevHtml = btn.innerHTML;
   btn.disabled = true;
@@ -1909,7 +2337,7 @@ async function downloadBulkSeparatePdfsZip() {
 
     for (let i = 0; i < bulkItems.length; i++) {
       const item = bulkItems[i];
-      const doc = buildJsPdfDoc([item], 1, logoDataUrl);
+      const doc = await buildJsPdfDocWithDesigns([item], designs, 1, logoDataUrl);
       let baseName = `QR_${safeFileSlug(item.facilityName)}_Counter_${safeFileSlug(item.counterNo)}`;
       let pdfName = `${baseName}.pdf`;
       let n = 2;
@@ -1927,6 +2355,8 @@ async function downloadBulkSeparatePdfsZip() {
     a.download = `Scan_Share_Facility_PDFs_${bulkItems.length}.zip`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
+  } catch (err) {
+    alert(err.message || 'Unable to build ZIP PDFs.');
   } finally {
     btn.disabled = false;
     btn.innerHTML = prevHtml;
@@ -1935,8 +2365,21 @@ async function downloadBulkSeparatePdfsZip() {
 
 async function downloadSinglePDF() {
   if (!currentSingleItem) return;
-  const fname = `QR_${safeFileSlug(currentSingleItem.facilityName)}_Counter_${safeFileSlug(currentSingleItem.counterNo)}.pdf`;
-  await generatePdfForItems([currentSingleItem], 1, fname);
+  const designs = getSelectedDesigns('chkOut');
+  const btn = document.getElementById('singleDownloadPdfBtn');
+  const prevHtml = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Preparing PDF…';
+  try {
+    const suffix = designs.length === 1 && designs[0] !== 'default' ? `_${designs[0]}` : '';
+    const fname = `QR_${safeFileSlug(currentSingleItem.facilityName)}${suffix}_Counter_${safeFileSlug(currentSingleItem.counterNo)}.pdf`;
+    await generatePdfForItems([currentSingleItem], 1, fname, designs);
+  } catch (err) {
+    alert(err.message || 'Unable to generate PDF.');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = prevHtml;
+  }
 }
 
 // =====================================================================
@@ -2261,8 +2704,9 @@ function renderBulkGrid() {
     btn.style.width = '100%';
     btn.innerHTML = '<i class="fa-solid fa-file-pdf" style="color:var(--green);"></i> Download PDF';
     btn.onclick = () => {
+      const designs = getSelectedDesigns('chkBulk');
       const fname = `QR_${safeFileSlug(item.facilityName)}_Counter_${safeFileSlug(item.counterNo)}.pdf`;
-      generatePdfForItems([item], 1, fname);
+      generatePdfForItems([item], 1, fname, designs).catch(err => alert(err.message || 'Unable to generate PDF.'));
     };
 
     card.appendChild(canvas);
@@ -2276,7 +2720,19 @@ function renderBulkGrid() {
 async function downloadBulkPDF() {
   if (!bulkItems.length) return;
   const layout = Number(document.getElementById('bulkPdfLayout').value) || 1;
-  await generatePdfForItems(bulkItems, layout, `Scan_Share_Bulk_QR_${bulkItems.length}_Facilities.pdf`);
+  const designs = getSelectedDesigns('chkBulk');
+  const btn = document.getElementById('bulkAllPdfBtn');
+  const prevHtml = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Building PDF…';
+  try {
+    await generatePdfForItems(bulkItems, layout, `Scan_Share_Bulk_QR_${bulkItems.length}_Facilities.pdf`, designs);
+  } catch (err) {
+    alert(err.message || 'Unable to generate bulk PDF.');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = prevHtml;
+  }
 }
 
 function clearBulkData() {
@@ -2299,6 +2755,7 @@ function escHtml(s) {
 // =====================================================================
 applySettingsToUI(true);
 updateAdminUI(false);
+loadTemplatesConfig();
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAdminModal(); });
 </script>
 </body>
