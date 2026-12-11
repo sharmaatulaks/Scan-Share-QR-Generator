@@ -2097,7 +2097,32 @@ function safeFileSlug(str) {
   return String(str || 'Facility').trim().replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 50) || 'Facility';
 }
 
-function downloadSinglePNG() {
+function drawRoundRectPath(ctx, x, y, w, h, r) {
+  const rad = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.lineTo(x + w - rad, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+  ctx.lineTo(x + w, y + h - rad);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+  ctx.lineTo(x + rad, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+  ctx.lineTo(x, y + rad);
+  ctx.quadraticCurveTo(x, y, x + rad, y);
+  ctx.closePath();
+}
+
+function loadImageFromDataUrl(url) {
+  if (!url) return Promise.resolve(null);
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = url;
+  });
+}
+
+async function downloadSinglePNG() {
   if (!currentSingleItem) return;
   if (activeSinglePreviewDesign === 'standee' && singleRenderedDataUrls.standee) {
     const a = document.createElement('a');
@@ -2113,32 +2138,114 @@ function downloadSinglePNG() {
     a.click();
     return;
   }
-  const srcCanvas = document.getElementById('singleQrCanvas');
-  // Create a clean labeled PNG card (QR + Facility Name below QR)
+
+  // Render Default Card PNG matching the A4 PDF card layout cleanly
+  const W = 1050, H = 1485;
+  const x = 95, y = 95, w = W - 190, h = H - 190;
   const out = document.createElement('canvas');
-  const w = 640, pad = 44;
+  out.width = W;
+  out.height = H;
   const ctx = out.getContext('2d');
-  ctx.font = 'bold 26px Inter, sans-serif';
-  const lines = wrapCanvasText(ctx, currentSingleItem.facilityName, w - pad * 2);
-  const textBlockH = lines.length * 34 + 44;
-  out.width = w;
-  out.height = 500 + textBlockH;
 
+  // Outer white canvas margin
   ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, out.width, out.height);
-  ctx.drawImage(srcCanvas, (w - 440) / 2, 28, 440, 440);
+  ctx.fillRect(0, 0, W, H);
 
-  ctx.fillStyle = '#0f3c6e';
-  ctx.textAlign = 'center';
-  ctx.font = 'bold 26px Inter, sans-serif';
-  let y = 502;
-  for (const line of lines) {
-    ctx.fillText(line, w / 2, y);
-    y += 34;
+  // Clip inside rounded card frame
+  ctx.save();
+  drawRoundRectPath(ctx, x, y, w, h, 16);
+  ctx.clip();
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(x, y, w, h);
+
+  // Top tricolor bar
+  const barH = 14;
+  ctx.fillStyle = '#f97316'; ctx.fillRect(x, y, w / 3, barH);
+  ctx.fillStyle = '#0284c7'; ctx.fillRect(x + w / 3, y, w / 3, barH);
+  ctx.fillStyle = '#059669'; ctx.fillRect(x + (2 * w) / 3, y, w / 3 + 1, barH);
+
+  // Header band
+  const headH = 144;
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(x, y + barH, w, headH);
+
+  const logoDataUrl = await getLogoDataUrl();
+  const logoImg = await loadImageFromDataUrl(logoDataUrl);
+  if (logoImg) {
+    const logoSize = 90;
+    const logoX = x + 48;
+    const logoY = y + barH + (headH - logoSize) / 2;
+    ctx.drawImage(logoImg, logoX, logoY, logoSize, logoSize);
   }
+
+  const cx = x + w / 2 + (logoImg ? 32 : 0);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#0f3c6e';
+  ctx.font = '800 32px Inter, Arial, sans-serif';
+  ctx.fillText('Ayushman Bharat Digital Mission', cx, y + barH + 56);
+
   ctx.fillStyle = '#475569';
-  ctx.font = '600 16px Inter, sans-serif';
-  ctx.fillText(`Counter No: ${currentSingleItem.counterNo}`, w / 2, y + 6);
+  ctx.font = '500 21px Inter, Arial, sans-serif';
+  ctx.fillText('Scan & Share — Instant OPD Token', cx, y + barH + 98);
+
+  // Scan pill label
+  const pillY = y + barH + headH + 46;
+  const pillW = 372, pillH = 44;
+  const pillX = x + (w - pillW) / 2;
+  drawRoundRectPath(ctx, pillX, pillY, pillW, pillH, 22);
+  ctx.fillStyle = '#eff6ff';
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#bfdbfe';
+  ctx.stroke();
+
+  ctx.fillStyle = '#1d4ed8';
+  ctx.font = '800 19px Inter, Arial, sans-serif';
+  ctx.fillText('SCAN WITH ABHA / PHR APP', x + w / 2, pillY + pillH / 2 + 1);
+
+  // Crisp QR Image + Light Border
+  const qrSize = 570;
+  const qrX = x + (w - qrSize) / 2;
+  const qrY = pillY + pillH + 42;
+  drawRoundRectPath(ctx, qrX - 16, qrY - 16, qrSize + 32, qrSize + 32, 12);
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  const off = document.createElement('canvas');
+  drawQrToCanvas(off, currentSingleItem.qrText, 640);
+  ctx.drawImage(off, qrX, qrY, qrSize, qrSize);
+
+  // Facility Name below QR
+  ctx.fillStyle = '#0f3c6e';
+  ctx.font = '800 36px Inter, Arial, sans-serif';
+  const nameLines = wrapCanvasText(ctx, currentSingleItem.facilityName, w - 100).slice(0, 3);
+  let textY = qrY + qrSize + 68;
+  for (const line of nameLines) {
+    ctx.fillText(line, x + w / 2, textY);
+    textY += 44;
+  }
+
+  // Counter No below Facility Name
+  ctx.fillStyle = '#475569';
+  ctx.font = '700 22px Inter, Arial, sans-serif';
+  ctx.fillText(`Counter No: ${currentSingleItem.counterNo}`, x + w / 2, textY + 14);
+
+  // Bottom Footer band
+  const footH = 68;
+  ctx.fillStyle = '#0f3c6e';
+  ctx.fillRect(x, y + h - footH, w, footH);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '700 20px Inter, Arial, sans-serif';
+  ctx.fillText('U.T. of Dadra and Nagar Haveli and Daman and Diu', x + w / 2, y + h - footH / 2 + 1);
+  ctx.restore();
+
+  // Outer card stroke
+  drawRoundRectPath(ctx, x, y, w, h, 16);
+  ctx.strokeStyle = '#0f3c6e';
+  ctx.lineWidth = 4.5;
+  ctx.stroke();
 
   const a = document.createElement('a');
   a.href = out.toDataURL('image/png');
