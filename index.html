@@ -1032,7 +1032,7 @@
                   <img src="./abdm-logo.jpg" alt="ABDM Logo" class="qr-poster-logo" onerror="this.style.display='none'">
                   <div>
                     <p class="qr-poster-org">Ayushman Bharat Digital Mission</p>
-                    <p class="qr-poster-ut">Scan &amp; Share — Instant OPD Token</p>
+                    <p class="qr-poster-ut">Scan &amp; Share — Registration Token</p>
                   </div>
                 </div>
                 <div class="qr-poster-body">
@@ -2269,7 +2269,7 @@ async function downloadSinglePNG() {
 
   const out = await renderAbdmCardCanvas({
     qrText: currentSingleItem.qrText,
-    subtitle: 'Scan & Share — Instant OPD Token',
+    subtitle: 'Scan & Share — Registration Token',
     pillText: 'SCAN WITH ABHA / PHR APP',
     titleText: currentSingleItem.facilityName,
     metaText: `Counter No: ${currentSingleItem.counterNo}`,
@@ -2366,7 +2366,7 @@ function renderPosterCardInPdf(doc, item, x, y, w, h, logoDataUrl, compact) {
   doc.setTextColor(71, 85, 105);
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(compact ? 7.2 : 10.5);
-  doc.text('Scan & Share — Instant OPD Token', cx, y + barH + (compact ? 13 : 19), { align: 'center' });
+  doc.text('Scan & Share — Registration Token', cx, y + barH + (compact ? 13 : 19), { align: 'center' });
 
   // Scan pill label
   const pillY = y + barH + headH + (compact ? 4 : 9);
