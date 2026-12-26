@@ -1,4 +1,4 @@
-const CACHE_NAME = 'abdm-scan-share-v1';
+const CACHE_NAME = 'abdm-scan-share-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './pwa-install.js', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
