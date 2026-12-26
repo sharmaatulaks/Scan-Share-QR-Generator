@@ -194,34 +194,33 @@
     };
 
     document.getElementById('pwaQrDl').onclick = function () {
-      if (!qrSvgStr) return;
+      if (typeof window.qrcode !== 'function') return;
       var msg = document.getElementById('pwaQrMsg');
-      var img = new Image();
-      var svgBlob = new Blob([qrSvgStr.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="520" height="520" ')], { type: 'image/svg+xml;charset=utf-8' });
-      var blobUrl = URL.createObjectURL(svgBlob);
-      img.onload = function () {
-        var c = document.createElement('canvas');
-        c.width = 620; c.height = 740;
-        var ctx = c.getContext('2d');
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
-        ctx.strokeStyle = THEME; ctx.lineWidth = 10; ctx.strokeRect(16, 16, c.width - 32, c.height - 32);
-        ctx.fillStyle = THEME; ctx.font = 'bold 28px system-ui, Segoe UI, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(APP_NAME, 310, 74);
-        ctx.fillStyle = '#475569'; ctx.font = '600 17px system-ui, Segoe UI, sans-serif';
-        ctx.fillText(APP_SUB, 310, 108);
-        ctx.drawImage(img, 70, 134, 480, 480);
-        ctx.fillStyle = THEME; ctx.font = 'bold 22px system-ui, Segoe UI, sans-serif';
-        ctx.fillText('Scan to Open & Add to Home Screen', 310, 654);
-        ctx.fillStyle = '#64748b'; ctx.font = '14px system-ui, Segoe UI, sans-serif';
-        ctx.fillText(shareUrl.slice(0, 68), 310, 690);
-        URL.revokeObjectURL(blobUrl);
-        var a = document.createElement('a');
-        a.download = APP_SHORT.replace(/[^a-zA-Z0-9]+/g, '_') + '_QR.png';
-        a.href = c.toDataURL('image/png');
-        a.click();
-        if (msg) msg.textContent = 'QR PNG downloaded!';
-      };
-      img.src = blobUrl;
+      var c = document.createElement('canvas');
+      c.width = 760; c.height = 920;
+      var ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.strokeStyle = THEME; ctx.lineWidth = 12; ctx.strokeRect(20, 20, c.width - 40, c.height - 40);
+      ctx.fillStyle = THEME; ctx.font = 'bold 34px system-ui, Segoe UI, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(APP_NAME, 380, 90);
+      ctx.fillStyle = '#475569'; ctx.font = '600 20px system-ui, Segoe UI, sans-serif';
+      ctx.fillText(APP_SUB, 380, 128);
+      var qr = window.qrcode(0, 'M'); qr.addData(shareUrl); qr.make();
+      var cnt = qr.getModuleCount(), m = 2, qrSz = 520, qx = (760 - qrSz) / 2, qy = 176, cell = qrSz / (cnt + m * 2);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(qx, qy, qrSz, qrSz);
+      ctx.fillStyle = '#0f172a';
+      for (var r = 0; r < cnt; r++) for (var col = 0; col < cnt; col++) {
+        if (qr.isDark(r, col)) ctx.fillRect(Math.floor(qx + (col + m) * cell), Math.floor(qy + (r + m) * cell), Math.ceil(cell), Math.ceil(cell));
+      }
+      ctx.fillStyle = THEME; ctx.font = 'bold 26px system-ui, Segoe UI, sans-serif';
+      ctx.fillText('Scan to Open & Add to Home Screen', 380, 770);
+      ctx.fillStyle = '#64748b'; ctx.font = '16px system-ui, Segoe UI, sans-serif';
+      ctx.fillText(shareUrl.replace(/^https?:\/\//, '').slice(0, 62), 380, 818);
+      var a = document.createElement('a');
+      a.download = APP_SHORT.replace(/[^a-zA-Z0-9]+/g, '_') + '_QR.png';
+      a.href = c.toDataURL('image/png');
+      document.body.appendChild(a); a.click(); a.remove();
+      if (msg) msg.textContent = 'QR PNG downloaded!';
     };
   }
 
